@@ -28,8 +28,11 @@ push and pull request.
   (`src/content.config.ts`, the frontmatter schema: `date`, `title`, `categories`, optional
   `slug`). Images live in `public/img/` and are referenced as `/img/…`. Prettier ignores `blog/`.
 - **URLs** come from `src/lib/posts.ts`: `postPath` is `/` + lodash `kebabCase` of the `slug`
-  frontmatter, else the `title`, exactly as the Gatsby site derived it. It also holds the sort
-  (newest first), the excerpt, the reading time and the date format.
+  frontmatter, else the `title`, exactly as the Gatsby site derived it, plus a trailing `/`.
+  Netlify serves every page at its slash URL and 301s the plain form, so every internal link and
+  canonical uses the slash form, and `check:dist` fails the build on one that doesn't. The file
+  also holds the sort (newest first), the excerpt (which skips link-only and italic-only
+  paragraphs), the reading time and the date format.
 - **Pages:** `src/pages/[slug].astro` (one per post, prev/next by date), `index.astro`,
   `categories/index.astro`, `categories/[category].astro`, `contact.astro`, `success.astro`, and
   `manifest.webmanifest.ts` (icons resized from `src/favicon.png`).

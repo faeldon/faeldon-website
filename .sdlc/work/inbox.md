@@ -26,25 +26,26 @@ Cost: S
 Value: low
 Raised by: 086-replatform-site (cost)
 
-## [2026-10-28-2] [nit] Contact textarea overflows the card on phones
+## [2026-10-31-1] [nit] Home breadcrumb @id has no trailing slash
 
-The message textarea is `width: 100%` plus padding, and `box-sizing: inherit` has no `border-box`
-root, so at 390px it runs past the card's right edge. Carried over from the Gatsby site as it was.
+`src/components/SEO.astro:27` uses `homeURL` (`https://james.faeldon.com`) as the Homepage
+breadcrumb `@id` on every page, so 089's R3 ("breadcrumb `@id`s end in `/`") isn't met. A bare
+origin means the same as `/`, so nothing redirects; the fix is `` `${homeURL}/` ``.
 
-Theme: layout
-Paths: src/styles/global.css, src/pages/contact.astro
+Theme: seo
+Paths: src/components/SEO.astro
 Cost: S
-Value: low
-Raised by: 086-replatform-site (correctness)
+Value: med
+Raised by: 089-trailing-slash-urls (correctness)
 
-## [2026-10-29-2] [nit] Stiff home-page excerpt for the JSON maps post
+## [2026-10-31-2] [nit] Excerpt's italic-paragraph rule is a little broad
 
-The index excerpt reads "…down to the barangays. Github Project I first wrote this post in June
-2019…": the link text and the italic note run into the summary. Moving the note below the opening
-paragraph, or excluding link-only lines from excerpts, would fix it.
+`isAside` in `src/lib/posts.ts` drops any paragraph that starts and ends with `*`, so one like
+`*Note:* see this *here*`, with ordinary text between two italic words, would be left out of the
+excerpt too. No current post has one; checking for a single emphasis span would be exact.
 
 Theme: content
-Paths: blog/2026-10-29/index.mdx, src/lib/posts.ts
+Paths: src/lib/posts.ts
 Cost: S
 Value: low
-Raised by: 087-update-json-maps-post (correctness)
+Raised by: 089-trailing-slash-urls (correctness)

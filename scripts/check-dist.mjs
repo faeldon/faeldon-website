@@ -1,4 +1,5 @@
-// Assertions on the built site in dist/, one per requirement of change 086 that a file can show.
+// Assertions on the built site in dist/, one per requirement that a file can show: change 086's
+// unprefixed (R6…), later changes' prefixed with their number (089-R4…).
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 
@@ -91,6 +92,32 @@ check(
   'R13',
   manifest.icons.length === 2 && manifest.icons.every((icon) => existsSync(join('dist', icon.src))),
   'manifest icons present',
+)
+
+// 089-R4: the site links to and names its pages by the trailing-slash URL Netlify serves, the one
+// the sitemap lists, never the plain form it 301s.
+const sitemap = new Set([...read('sitemap-0.xml').matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]))
+for (const page of pages) {
+  const html = readFileSync(page, 'utf8')
+  const plain = [...html.matchAll(/href="(\/[^"#?]*)"/g)]
+    .map((m) => m[1])
+    .filter((href) => href !== '/' && !href.endsWith('/') && !href.split('/').pop().includes('.'))
+  check('089-R4', plain.length === 0, `${page} links only to slash URLs${plain.length ? `: ${plain.join(', ')}` : ''}`)
+  const canonical = html.match(/<link rel="canonical" href="([^"]+)"/)?.[1] ?? ''
+  const ogUrl = html.match(/<meta property="og:url" content="([^"]+)"/)?.[1]
+  check(
+    '089-R4',
+    canonical.endsWith('/') && ogUrl === canonical && sitemap.has(canonical),
+    `${page} canonical ${canonical} ends in /, matches og:url and is in the sitemap`,
+  )
+}
+
+// 089-R7: excerpts leave out link-only and italic-only paragraphs.
+const index = read('index.html')
+check(
+  '089-R7',
+  !index.includes('Github Project') && !index.includes('I first wrote'),
+  'index excerpts skip link and note lines',
 )
 
 console.log(failed ? `${failed} check(s) failed` : 'all checks passed')

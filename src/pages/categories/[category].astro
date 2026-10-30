@@ -32,7 +32,7 @@ const subline = `${posts.length} post${posts.length === 1 ? '' : 's'} tagged wit
     <div class="card">
       <SectionTitle>Category &ndash; {category}</SectionTitle>
       <Subline sectionTitle>
-        {subline} (See <a href="/categories">all categories</a>)
+        {subline} (See <a href="/categories/">all categories</a>)
       </Subline>
       {posts.map((post) => (
         <Article post={post} />

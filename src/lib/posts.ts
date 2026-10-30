@@ -7,9 +7,11 @@ export type Post = CollectionEntry<'posts'>
 // title, through lodash's kebabCase. Published URLs depend on this; don't approximate it.
 export const postSlug = (post: Post) => kebabCase(post.data.slug ?? post.data.title)
 
-export const postPath = (post: Post) => `/${postSlug(post)}`
+// Paths end in `/`: Netlify serves each page there and 301s the plain form, so links and
+// canonicals use this form to skip the redirect. check:dist fails the build on one without it.
+export const postPath = (post: Post) => `/${postSlug(post)}/`
 
-export const categoryPath = (category: string) => `/categories/${kebabCase(category)}`
+export const categoryPath = (category: string) => `/categories/${kebabCase(category)}/`
 
 // Newest first, as every allMdx query sorted.
 export const getSortedPosts = async () =>
@@ -28,9 +30,14 @@ const plainText = (body: string) =>
     .replace(/\s+/g, ' ')
     .trim()
 
+// A paragraph that is only a link ("[Github Project](…)") or wholly in italics (an editor's note
+// or a caption) says nothing about the post, so excerpts leave it out.
+const isAside = (paragraph: string) => /^\[[^\]]*\]\([^)]*\)$/.test(paragraph) || /^\*[^*][\s\S]*\*$/.test(paragraph)
+
 // Like Gatsby's excerpt(pruneLength: 200): cut at a word boundary, then an ellipsis.
 export const excerpt = (body: string, pruneLength = 200) => {
-  const text = plainText(body)
+  const paragraphs = body.split(/\n\s*\n/).map((paragraph) => paragraph.trim())
+  const text = plainText(paragraphs.filter((paragraph) => !isAside(paragraph)).join('\n\n'))
   if (text.length <= pruneLength) return text
   const cut = text.slice(0, pruneLength + 1)
   return `${cut.slice(0, cut.lastIndexOf(' '))}…`
