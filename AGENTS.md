@@ -40,9 +40,9 @@ push and pull request.
   `src/styles/global.css`, and `src/components/SEO.astro` for meta, OG and Twitter tags, the
   canonical link and JSON-LD) and the footer. Site metadata is in `src/config.ts`. The theme
   is CSS custom properties on `:root` in `global.css`.
-- **Markdown** runs on the unified processor (`markdown.processor` in `astro.config.mjs`), not
-  Astro's default, because only it runs rehype plugins: `rehypeHeadingIds` first, then the
-  heading permalink icons. MDX inherits it; plugins passed to `mdx()` are ignored.
+- **Markdown** runs on Astro's default processor, with no remark or rehype plugins. It gives
+  headings their ids with `github-slugger`, the ids the Gatsby site used, so `#heading` links hold;
+  `check:dist` fails a post heading without one.
 - **Netlify:** `netlify.toml` pins the build (`npm run build`, `dist`, Node 24), serves `/sw.js`
   uncached, and redirects `/sitemap.xml` to `/sitemap-index.xml`.
 - **Renovate** opens dependency PRs on Monday mornings and automerges non-major ones once CI

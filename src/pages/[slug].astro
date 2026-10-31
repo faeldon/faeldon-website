@@ -68,24 +68,6 @@ const { Content } = await render(post)
     max-width: 100%;
     border: 0;
   }
-  /* Heading permalinks, styled as gatsby-remark-autolink-headers styled them. */
-  .post-content :global(:is(h1, h2, h3, h4, h5, h6)) {
-    position: relative;
-  }
-  .post-content :global(.anchor) {
-    position: absolute;
-    top: 0;
-    left: 0;
-    transform: translateX(-100%);
-    padding-right: 4px;
-  }
-  .post-content :global(.anchor svg) {
-    visibility: hidden;
-  }
-  .post-content :global(:is(h1, h2, h3, h4, h5, h6):hover .anchor svg),
-  .post-content :global(.anchor:focus svg) {
-    visibility: visible;
-  }
   @media (max-width: 1200px) {
     article {
       padding: 3rem 3rem;

@@ -24,7 +24,7 @@ const breadcrumb = {
   '@context': 'https://schema.org',
   '@type': 'BreadcrumbList',
   itemListElement: [
-    { '@type': 'ListItem', position: 1, item: { '@id': homeURL, name: 'Homepage' } },
+    { '@type': 'ListItem', position: 1, item: { '@id': `${homeURL}/`, name: 'Homepage' } },
     ...(post ? [{ '@type': 'ListItem', position: 2, item: { '@id': URL, name: title } }] : []),
   ],
 }

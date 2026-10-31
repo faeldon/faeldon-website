@@ -30,9 +30,9 @@ const plainText = (body: string) =>
     .replace(/\s+/g, ' ')
     .trim()
 
-// A paragraph that is only a link ("[Github Project](…)") or wholly in italics (an editor's note
-// or a caption) says nothing about the post, so excerpts leave it out.
-const isAside = (paragraph: string) => /^\[[^\]]*\]\([^)]*\)$/.test(paragraph) || /^\*[^*][\s\S]*\*$/.test(paragraph)
+// A paragraph that is only a link ("[Github Project](…)") or one italic span covering the whole
+// paragraph (an editor's note or a caption) says nothing about the post, so excerpts leave it out.
+const isAside = (paragraph: string) => /^\[[^\]]*\]\([^)]*\)$/.test(paragraph) || /^\*[^*]+\*$/.test(paragraph)
 
 // Like Gatsby's excerpt(pruneLength: 200): cut at a word boundary, then an ellipsis.
 export const excerpt = (body: string, pruneLength = 200) => {

@@ -120,5 +120,24 @@ check(
   'index excerpts skip link and note lines',
 )
 
+// 090-R: every breadcrumb names its page by the slash URL too, and post headings keep the ids deep
+// links point at, without the permalink icon the site dropped.
+for (const page of pages) {
+  const html = readFileSync(page, 'utf8')
+  const crumbs = [...html.matchAll(/"@type":"BreadcrumbList"[\s\S]*?<\/script>/g)].flatMap((m) =>
+    [...m[0].matchAll(/"@id":"([^"]+)"/g)].map((id) => id[1]),
+  )
+  const plain = crumbs.filter((id) => !id.endsWith('/'))
+  check(
+    '090-R',
+    crumbs.length > 0 && plain.length === 0,
+    `${page} breadcrumb @ids end in /${plain.length ? `: ${plain.join(', ')}` : ''}`,
+  )
+  check('090-R', !html.includes('class="anchor"'), `${page} has no heading permalink icon`)
+  if (!html.includes('class="post-content"')) continue
+  const bare = [...html.matchAll(/<h[2-6]\b[^>]*>/g)].map((m) => m[0]).filter((tag) => !/\bid="[^"]+"/.test(tag))
+  check('090-R', bare.length === 0, `${page} post headings all have ids${bare.length ? `: ${bare.join(' ')}` : ''}`)
+}
+
 console.log(failed ? `${failed} check(s) failed` : 'all checks passed')
 process.exit(failed ? 1 : 0)
