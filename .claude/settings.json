@@ -1,4 +1,9 @@
 {
+  "attribution": {
+    "commit": "",
+    "pr": "",
+    "sessionUrl": false
+  },
   "permissions": {
     "allow": [
       "Bash(uv run --quiet --script */scripts/sdlc.py status *)",
@@ -19,9 +24,7 @@
       "Bash(uv run --quiet --script */scripts/sdlc.py nits *)"
     ]
   },
-  "attribution": {
-    "commit": "",
-    "pr": "",
-    "sessionUrl": false
+  "enabledPlugins": {
+    "sdlc@sdlc": true
   }
 }
