@@ -21,3 +21,13 @@ target = "github"
 [git]
 # The repo's branch is master, not main; pinned so a change to origin/HEAD never moves it.
 base = "master"
+# Commits and pull requests don't name the agent; .claude/settings.json blanks its attribution.
+attribution = false
+
+[review]
+# The paths behind AGENTS.md's invariants: slug derivation, the Netlify form, the service-worker
+# kill switch, the deploy config and CI. Every change to one gets ship's deep review.
+sensitive = ["src/lib/posts.ts", "src/pages/contact.astro", "public/sw.js", "netlify.toml", ".github/workflows/"]
+# A service worker that reaches visitors stays installed after a revert; recovery is a new
+# kill-switch deploy, not git.
+irreversible = ["public/sw.js"]
