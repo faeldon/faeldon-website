@@ -24,7 +24,9 @@
       "Bash(uv run --quiet --script */scripts/sdlc.py nits *)",
       "Bash(uv run --quiet --script */scripts/sdlc.py vet *)",
       "Bash(uv run --quiet --script */scripts/sdlc.py findings *)",
-      "Bash(uv run --quiet --script */scripts/sdlc.py groups *)"
+      "Bash(uv run --quiet --script */scripts/sdlc.py groups *)",
+      "Bash(uv run --quiet --script */scripts/sdlc.py tune *)",
+      "Bash(uv run --quiet --script */scripts/sdlc.py groom *)"
     ]
   },
   "enabledPlugins": {
