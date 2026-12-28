@@ -13,6 +13,7 @@ interface Props {
   post?: Post
 }
 const { title, post } = Astro.props
+const year = new Date().getFullYear()
 ---
 
 <!doctype html>
@@ -25,9 +26,8 @@ const { title, post } = Astro.props
   <body>
     <slot />
     <footer>
-      &copy; 2020 by James Faeldon. All rights reserved. <br />
-      <a href="https://github.com/faeldon/faeldon-website">GitHub Repository</a> |
-      <a href="https://ko-fi.com/Y8Y2WTQ9">Support Me on Ko-fi</a>
+      &copy; 2020&ndash;{year} by James Faeldon. All rights reserved. <br />
+      <a href="https://github.com/faeldon/faeldon-website">GitHub Repository</a>
     </footer>
   </body>
 </html>
