@@ -30,7 +30,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
-    "@types/lodash": "^4.17.27",
+    "@types/lodash": "^4.17.28",
     "eslint": "^10.13.0",
     "eslint-plugin-astro": "^3.2.3",
     "globals": "^17.15.1",
