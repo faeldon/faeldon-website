@@ -32,8 +32,8 @@ link and search result for that post.
 - **The contact form.** `src/pages/contact.astro` works only while Netlify recognises the form
   (`name="contact-form"`, `data-netlify`, the honeypot, `form-name`, `action="/success"`). A
   broken form fails silently and messages are lost.
-- **Astro or MDX major upgrades.** Renovate leaves majors unmerged on purpose. They touch every
-  page and the content collection.
+- **Astro or MDX major upgrades.** CI's `automerge` job leaves Dependabot's majors unmerged on
+  purpose. They touch every page and the content collection.
 
 ## Where a change is worked: one worktree per change
 
@@ -73,8 +73,9 @@ needs a new component or integration. Its path goes into `scripts/expected-urls.
 #### The path to users
 
 Every push to `master` deploys: Netlify builds and publishes it to james.faeldon.com within
-minutes, with no release step in between. Renovate also automerges non-major dependency PRs
-(Mondays, before 8am), and those deploy the same way without passing through this process.
+minutes, with no release step in between. CI's `automerge` job also lands Dependabot's patch and
+minor npm PRs (Monday mornings, and security fixes as they come), and those deploy the same way
+without passing through this process.
 
 ### Stage 6 — Maintain → `/sdlc:health`
 

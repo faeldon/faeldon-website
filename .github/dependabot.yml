@@ -1,0 +1,37 @@
+# Dependency updates. CI's automerge job (.github/workflows/ci.yml) lands the patch and minor npm
+# PRs once the build passes on the current master; majors and Actions updates wait for a person.
+# The cooldown holds a new release back five days, so a compromised one is usually pulled before a
+# PR opens; it applies to version updates only, so security fixes still come at once.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: '06:00'
+      timezone: Asia/Manila
+    cooldown:
+      default-days: 5
+    versioning-strategy: increase
+    open-pull-requests-limit: 10
+    groups:
+      eslint:
+        patterns: ['eslint', '@eslint/*', 'typescript-eslint']
+        update-types: [minor, patch]
+      astro:
+        patterns: ['astro', '@astrojs/*', 'prettier-plugin-astro', 'eslint-plugin-astro']
+        update-types: [minor, patch]
+      fonts:
+        patterns: ['@fontsource/*']
+        update-types: [minor, patch]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: '06:00'
+      timezone: Asia/Manila
+    cooldown:
+      default-days: 5

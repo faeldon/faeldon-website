@@ -45,8 +45,11 @@ push and pull request.
   `check:dist` fails a post heading without one.
 - **Netlify:** `netlify.toml` pins the build (`npm run build`, `dist`, Node 24), serves `/sw.js`
   uncached, and redirects `/sitemap.xml` to `/sitemap-index.xml`.
-- **Renovate** opens dependency PRs on Monday mornings and automerges non-major ones once CI
-  passes.
+- **Dependabot** (`.github/dependabot.yml`) opens dependency PRs on Monday mornings, Manila
+  time, for releases at least five days old (its cooldown), and security fixes as alerts come in.
+  CI's `automerge` job lands the patch and minor npm ones by fast-forwarding `master` to the merge
+  commit the build tested, so they arrive as merge commits; when `master` has moved since, it asks
+  Dependabot to rebase instead. Majors and GitHub Actions updates wait for a person.
 
 ## Invariants
 

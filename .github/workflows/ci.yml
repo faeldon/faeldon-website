@@ -4,6 +4,9 @@ on:
   push:
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -19,3 +22,37 @@ jobs:
       # Published URLs don't move, and the built pages keep the form, kill switch and SEO tags.
       - run: npm run check:urls
       - run: npm run check:dist
+
+  # Lands Dependabot's patch and minor npm PRs, only after build passed on this same run. A pull
+  # request run builds github.sha, the PR merged into master as master was then; master is
+  # fast-forwarded to exactly that commit, and GitHub refuses the update if master has moved, so
+  # nothing untested lands and two runs can't both land. master deploys on every push.
+  # It never checks out or runs the PR's code. Actions updates edit workflow files, which
+  # GITHUB_TOKEN can't push, so they wait for a person, as majors do.
+  automerge:
+    needs: build
+    if: github.event_name == 'pull_request' && github.event.pull_request.user.login == 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - id: meta
+        uses: dependabot/fetch-metadata@25dd0e34f4fe68f24cc83900b1fe3fe149efef98 # v3.1.0
+      - if: >-
+          steps.meta.outputs.package-ecosystem == 'npm_and_yarn' &&
+          (steps.meta.outputs.update-type == 'version-update:semver-patch' ||
+           steps.meta.outputs.update-type == 'version-update:semver-minor')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          BASE: ${{ github.event.pull_request.base.ref }}
+          TESTED: ${{ github.sha }}
+        run: |
+          if gh api -X PATCH "repos/$REPO/git/refs/heads/$BASE" -f sha="$TESTED" -F force=false >/dev/null; then
+            echo "$BASE fast-forwarded to $TESTED, the commit the build tested."
+          else
+            echo "$BASE moved since the build; asking for a rebase."
+            gh pr comment "$PR" --repo "$REPO" --body "@dependabot rebase"
+          fi
