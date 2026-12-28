@@ -1,0 +1,148 @@
+---
+date: "2026-12-28"
+title: "An AI-Native SDLC for Claude Code"
+categories:
+  - Coding
+  - DevOps
+---
+
+### A Claude Code plugin that runs the software development workflow you already know, the AI-native way.
+
+[Github Project](https://github.com/faeldon/sdlc)
+
+sdlc is a plugin for [Claude Code](https://claude.com/claude-code) based on Anthropic's
+[AI-native SDLC playbook](https://claude.com/blog/the-ai-native-sdlc-playbook). It follows the
+familiar steps of building software: say why a change is worth making, write the spec, plan it,
+build it with tests, review it, and then ship it. The difference is that Claude does most of the
+work at each step, and you stay the one who approves. Nothing is committed until you say yes.
+
+It also borrows a lot of ideas from building your own software factory, where agents write the
+code and the process around them keeps the quality high. The plugin puts the two together, so
+you can get high quality code from well-known software development practices, only done the
+AI-native way.
+
+## Background
+
+AI makes adding features very fast. The problem is that it is just as fast at making a mess.
+Without a design, tests and some structure, every new feature makes the code a little harder to
+change, and after a while the project costs more to keep than it did to build.
+
+Anthropic's playbook describes the answer most software teams already know: a loop of stages,
+each one handing the next a written artifact, from the intent to the spec, the plan, the code and
+tests, and the review. I wanted that loop for my own projects, with the checks that make it hard
+to skip a step, so I wrote it down as a plugin.
+
+Version 1.0.0 came out on October 24, 2026, and since then the plugin has been built with itself.
+More than 600 changes went through its own pipeline on the way to v2.3.0. I use it on my other
+projects too, including this blog, which moved from Gatsby to Astro as one of its changes.
+
+## When to Use It
+
+sdlc is for a project that already exists and that you want to keep changing. A good example is a
+project you started by vibe coding. Vibe coding is a quick way to get something working, but once
+it works, you want each change after that to be small, tested and reviewed, so the next feature
+doesn't break the last one. This is where sdlc is a good option for you.
+
+## Getting Started
+
+The easiest way is to let Claude set it up for you. Open Claude Code in your project and ask it
+to look at the GitHub repository and set up your repo with it, for example:
+
+```
+Look at https://github.com/faeldon/sdlc and set up this repo to use it.
+```
+
+That is how I bootstrapped one of my own projects. Claude reads the README, installs the plugin
+and walks you through the setup.
+
+If you'd rather do it yourself, you need Claude Code, git and [uv](https://docs.astral.sh/uv/).
+Every skill runs the plugin's script through `uv run`, which brings its own dependencies, so your
+repo doesn't need any Python setup of its own. Install the plugin from its marketplace:
+
+```bash
+claude plugin marketplace add faeldon/sdlc
+claude plugin install sdlc@sdlc
+```
+
+Then, from your repo's root in Claude Code, run:
+
+```
+/sdlc:setup
+```
+
+Setup reads the repo first, the way `/init` does, and then asks only what it can't work out by
+itself: what kind of repo it is, the command that runs your tests and linters, and what a change
+must never break. It writes its config and docs into `.sdlc/` after one approval, so your own
+`docs/` folder stays yours.
+
+## How a Change Works
+
+Let's walk through one change from start to finish.
+
+1. `/sdlc:intent` starts the change. You describe what's wrong in your own words, and Claude asks
+   only about the gaps, proposes a tier and shows you the draft. When you say yes, the change gets
+   a number and its own git worktree and branch, so you can have several changes open at once
+   without them getting in each other's way.
+
+2. `/sdlc:spec` is only for the bigger changes. It writes numbered requirements you can check,
+   the design, and the options it rejected.
+
+3. Plan mode is where the building happens. Claude reads the code against the spec, you approve
+   the plan, and then it implements it.
+
+4. `/sdlc:ship` runs your tests, reviews the diff in a few passes (whether it meets the
+   requirements, whether it breaks a rule of your repo, what it costs, and whether the docs still
+   tell the truth), shows you what it found, and makes one commit when you say yes.
+
+5. `/sdlc:close` lands the change on `main` and cleans up its worktree and branch.
+
+At any point, `/sdlc:status` tells you where every open change stands and what to do next.
+
+## Sized by Risk
+
+A process that costs the same for every change ends up being skipped, so the plugin sorts changes
+into three tiers. Tier 0 is a typo, a comment or a one-line fix, and you just commit it. Tier 1 is
+a small, contained change, and it only needs the intent with a short approach. Tier 2 is anything
+other people rely on, or anything close to a rule your repo must never break, and that one gets
+the intent, a spec and a plan.
+
+You decide what is always Tier 2 in your own repo. For the plugin itself, for example, any change
+to how changes are numbered is Tier 2, because one wrong line there could hand out the same number
+twice in someone else's repo.
+
+## Your Yes at Every Step
+
+Every skill that writes something shows you exactly what it will write and asks a plain yes or
+no question first. Nothing gets pushed without one of those yeses. The question comes as a dialog
+with answers you pick, so it works the same on a phone as it does at a terminal.
+
+## The Factory
+
+The marketplace has a second, optional plugin called `sdlc-factory`. It hands the spec, the build
+and the review of a change to agents that work in rounds, under a supervisor that runs in your own
+session. The stages and the checks stay exactly the same as a change built by hand, and nothing
+an agent does is committed until you land it with `/sdlc-factory:land`.
+
+You can mix the two in one project. Every change starts with `/sdlc:intent`, and the command you
+run next decides whether you build it yourself or the factory does.
+
+```bash
+claude plugin install sdlc-factory@sdlc
+```
+
+## Looking Back
+
+When a change closes, the plugin records what it cost: the time, the tokens, how many times it
+stopped, and how much was redone. It reads these from the Claude Code transcripts on your machine,
+numbers only, never the text. After a few releases, `/sdlc:retro` looks back across what shipped,
+and anything worth fixing goes into the idea inbox as a seed for a future change.
+
+## Contributing
+
+The [README](https://github.com/faeldon/sdlc#readme) and the
+[reference](https://github.com/faeldon/sdlc/blob/main/docs/REFERENCE.md) cover every skill and
+setting. If you find a bug, `/sdlc:bug` can file it on the plugin's issues for you, and it shows
+you exactly what it will send first.
+
+Contributions are always welcome, no matter how large or small.
+[Github Project Link](https://github.com/faeldon/sdlc)

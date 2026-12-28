@@ -5,6 +5,7 @@
 /sims-4-random-legacy-roller
 /a-simple-docker-image-for-data-science-teams
 /json-maps-of-philippine-administrative-boundaries
+/an-ai-native-sdlc-for-claude-code
 /this-blog-site-is-alive
 /categories/data-science
 /categories/data-engineering
