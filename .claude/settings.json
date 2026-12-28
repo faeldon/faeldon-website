@@ -30,6 +30,7 @@
     ]
   },
   "enabledPlugins": {
-    "sdlc@sdlc": true
+    "sdlc@sdlc": true,
+    "sdlc-factory@sdlc": true
   }
 }
