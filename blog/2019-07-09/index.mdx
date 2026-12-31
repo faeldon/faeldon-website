@@ -4,53 +4,75 @@ title: "Sims 4 Random Legacy Roller "
 categories:
   - Gaming
   - Coding
-subtitle: "Generate Random Sims 4 Legacy Challenge."
+subtitle: "Generate a random Legacy Challenge for The Sims 4."
 summary: "My wife is a Sims 4 gamer and she asked me to build this tool for her, so I did. It generates the rules for a 10-generation Random Legacy Challenge. The tech stack was a bit overkill, but it was really fun building it."
 ---
 
+*Update: I have since turned off the backend because it costs a lot to maintain. The site still
+opens, but it can't roll a challenge. I will likely revive it sometime in the future.*
+
 [Link to the Website](https://randomysim.com/)
 
-I built a Sims 4 online tool to generate Random Legacy Challenge. The Random
-Legacy Challenge is a 10-generation legacy-style challenge which is defined by
-its randomly-generated parameters governing careers, types of marriage, number
-of children, and even more aspects of the Sims 4 game, that each generation must
-follow.
+I built an online tool that generates a Random Legacy Challenge for The Sims 4. It is a
+10-generation, legacy-style challenge defined by randomly generated parameters. They govern the
+careers, the types of marriage, the number of children, and other aspects of the game that each
+generation must follow.
 
-You can still find the [original rules](http://modthesims.info/t/534066) if you
-are curious.
+You can still find the [original rules](https://modthesims.info/t/534066) if you are curious.
 
 ## Background
 
-**TLDR** My wife is a Sims 4 gamer and she asked me to build this tool for her. So
-I did.
+**TL;DR** My wife is a Sims 4 gamer and she asked me to build this tool for her. So I did.
 
-I haven't played Sims 4 in a long time, but my wife really likes the game. She's
-been playing it for years already and she still enjoys playing Sims 4 especially
-with community-designed end-game challenges.
+I haven't played The Sims 4 in a long time, but my wife really likes the game. She has been playing
+it for years, and she still enjoys it, especially with the end-game challenges designed by the
+community.
 
-There are a bunch of websites out there that does pretty much the same thing as
-the tool I built. But most of the existing sites are lacking in features or
-poorly designed. So my wife has been requesting me a couple of times already to
-build an improved version of the Random Legacy Challenge that she can use.
+The original rules ask you to roll on a set of tables for every generation, using a site like
+random.org or a set of tabletop dice. There are a bunch of websites out there that do the rolling
+for you, but most of them lack features or are poorly designed. So my wife had already asked me a
+couple of times to build an improved version that she could use.
 
-Aside from the core functionality, the tool needs to be designed such that the
-game rules could easily be updated. Apparently, EA still releases DLC's for the
-game and most of the rollers out there are already outdated.
+Aside from the core functionality, the game rules had to be easy to update. EA still releases DLCs
+for the game, and most of the rollers out there are already outdated.
 
-It just so happen I'm looking for a small project to work on so I can brush up
-on styled-components, a CSS-on-JS library. I also wanted try out a new [React
-boilerplate](https://github.com/Can-Sahin/react-boilerplate-typescript) base
-with Typescript. This small project seems to be an opportune way for me to do
-it.
+## How It Works
 
-The completed site has an API built on Scala typelevel libraries and a
-full-blown domain model for randomizing the different parameters of the legacy
-challenge. The tech stack seems a bit overkill to be honest, but it was really
-fun building it.
+You choose which DLCs to include and roll the rules for a generation, then reveal the results one at
+a time. Some rules also let you re-roll a result you don't like and keep the rest.
 
-Here's the [Scala API
-Boilerplate](https://github.com/faeldon/scala-api-boilerplate) that I used as
-template for the backend for this project.
+The interesting part is that the rolls are not independent. Some results need a certain DLC, and
+some don't make sense together. So I didn't hard-code the tables. Each rule and each value is a row
+in a PostgreSQL database that says:
 
-And after two weekends of work, I finally completed the project! And the
-site just went up a couple of hours ago.
+- which DLCs and which earlier results it **requires**,
+- which ones it **conflicts** with, and
+- for a rule, how many values to pick and whether they can repeat.
+
+The API goes through the rules in order of priority. At every step it leaves out whatever conflicts
+with what has already been rolled, then picks from what is left. When EA releases a new DLC, I only
+have to add rows. I don't have to touch the code.
+
+## The Tech Stack
+
+It just so happened that I was looking for a small project so I could brush up on
+[styled-components](https://styled-components.com), a CSS-in-JS library. I also wanted to try out a
+new [React boilerplate](https://github.com/react-boilerplate/react-boilerplate-typescript) with
+TypeScript. This small project seemed like the perfect excuse for both.
+
+The backend is an API built on Scala's Typelevel libraries, with a full-blown domain model for
+randomizing the parameters of the challenge:
+
+- [http4s](https://http4s.org) for the web server
+- [Circe](https://circe.github.io/circe/) for JSON
+- [doobie](https://github.com/typelevel/doobie) for database access
+- [Cats](https://typelevel.org/cats/) for functional programming
+
+To be honest, the tech stack is a bit overkill for a dice roller, but it was really fun building it.
+
+If you want to build something similar, here's the
+[Scala API Boilerplate](https://github.com/faeldon/scala-api-boilerplate) that I used as the
+template for the backend.
+
+After two weekends of work, I finally completed the project, and the site went up a couple of hours
+before I wrote this post!

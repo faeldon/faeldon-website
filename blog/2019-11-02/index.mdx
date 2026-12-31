@@ -9,23 +9,22 @@ summary: "A CEO should see every employee record, but a manager should only see 
 ---
 
 Hierarchical data is very common in business domain modeling. An org chart, for
-example, shows the reporting hierarchies of employees in an organization. This
-hierarchical model is important and can be used in enterprise software systems for
-fine-grain data access control.
+example, shows the reporting hierarchy of the employees in an organization. Enterprise
+software systems can use this hierarchy for fine-grained data access control.
 
 In this article, I will demonstrate how we can use Apache Spark's GraphX library
-to model hierarchical data and implement a graph algorithm using Pregel API to
-generate a descendant table for use in row-level access control.
+to model hierarchical data, and implement a graph algorithm using the Pregel API to
+generate a descendant table for row-level access control.
 
 ## Implementing Access Control Using Descendant Table
 
 Generic row-level access control on employee data is a common security
 requirement. For instance, the CEO of a company should be able to see all
-employee data, while a middle manager can only see data from her direct and down
-line reports.
+employee data, while a middle manager should only see data from their direct reports
+and everyone below them.
 
-One simple way to achieve this filtering of data dynamically, is to use a
-descendant table as an access control lookup.
+One simple way to filter the data dynamically is to use a descendant table as an
+access control lookup.
 
 For example, given an org chart:
 
@@ -39,13 +38,11 @@ CEO
 │   │           └── Developer
 │   └── Manager B
 └── CFO
-
 ```
 
-We can model this  hierarchy using a **Descendant Table**: a table that
-contains all reporting pairs of employee and his or her entire upper management
-chain. Below is an example of a descendant table generated from the org chart
-above.
+We can model this hierarchy using a **Descendant Table**: a table that pairs each
+employee with everyone in their upper management chain. Below is an example of a
+descendant table generated from the org chart above.
 
 <table border="1" cellpadding="4">
   <thead>
@@ -59,6 +56,8 @@ above.
       <td>CEO</td><td>-</td>
     </tr><tr>
       <td>COO</td><td>CEO</td>
+    </tr><tr>
+      <td>CTO</td><td>CEO</td>
     </tr><tr>
       <td>CFO</td><td>CEO</td>
     </tr><tr>
@@ -92,7 +91,7 @@ above.
     </tr><tr>
       <td>Developer</td><td>Supervisor</td>
     </tr><tr>
-      <td>Developer</td><td>Team Lead </td>
+      <td>Developer</td><td>Team Lead</td>
     </tr>
   </tbody>
 </table>
@@ -113,9 +112,8 @@ If you want to filter a **Fact Table** like the one below...
   </tbody>
 </table>
 
-You can join the *Descendant Table* with the *Fact Table* and filter
-`ReportingTo` column with the current active user. A simple SQL query should
-do the trick.
+You can join the *Descendant Table* with the *Fact Table* and filter the
+`ReportingTo` column by the current user. A simple SQL query should do the trick.
 
 ```sql
 select * from descendant d
@@ -123,31 +121,55 @@ inner join fact f on f.Employee = d.Employee
 where ReportingTo = [User]
 ```
 
+For example, Manager A will see all three ratings, the Team Lead will only see the
+Developer's rating, and Manager B will see nothing.
+
+The nice thing about this approach is that the hierarchy is resolved ahead of time.
+The query is a plain join, so it works in any database or BI tool, no matter how many
+levels your org chart has. The trade-off is that you have to rebuild the table whenever
+someone changes managers.
+
 ## Generating the Descendant Table
 
-Normally, employee tables would contain information about their direct line
-manager only. And the entire reporting structure (ie. their manager's manager)
-may have to be recursively queried from the same table.
+Normally, an employee table only contains each employee's direct manager. To get the
+entire reporting structure (i.e., their manager's manager, and so on), you have to query
+the same table recursively.
 
 Performing this query on a relational database can be quite inefficient. In this
-scenario, a graph based algorithm is better suited.
+scenario, a graph-based algorithm is better suited.
 
-In this article, I am going to use Apache Spark's GraphX library and
-specifically the Pregel API to generate the descendant table. You can refer to
-the [GraphX
+I am going to use Apache Spark's GraphX library, and specifically the Pregel API, to
+generate the descendant table. You can refer to the [GraphX
 guide](https://spark.apache.org/docs/latest/graphx-programming-guide.html) for
 more details on how to use this library.
 
-I chose Spark since I intend to use this code on a large dataset and performance
-is a key factor. I am using a small dataset for demonstration purposes only.
+I chose Spark since I intend to use this code on a large dataset, and performance
+is a key factor. The small dataset here is for demonstration purposes only.
 
-First, let's generate a sample data that may be typical of an employee table.
-The data includes some information about the employee and a reference ID to the
-employee's supervisor `supervisorId`. Note that the CEO doesn't have a
-supervisor.
+### How Pregel Works
 
+Pregel is a way of writing graph algorithms from the point of view of a single vertex.
+The computation runs in rounds called supersteps. In each superstep, a vertex receives
+messages from its neighbors, updates its own value, and sends new messages. It stops when
+there are no more messages to send.
 
-```java
+This fits an org chart really well. Each employee starts out knowing only their own name.
+In every superstep, managers pass the path they know down to their direct reports, who add
+their own name to it. The path grows one level at a time until it reaches the last person
+in the chart.
+
+### Preparing the Data
+
+First, let's generate some sample data that is typical of an employee table. It
+includes some information about each employee and a `supervisorId`, which refers to
+the ID of the employee's supervisor. Note that the CEO doesn't have a supervisor.
+
+```scala
+import org.apache.spark._
+import org.apache.spark.graphx._
+import org.apache.spark.sql.functions._
+import org.apache.spark.sql.DataFrame
+
 type Role = String
 case class Employee(name: String, role: Role)
 
@@ -173,9 +195,12 @@ val employeeDf = sc.parallelize(employeeRawData, 4).toDF(
 )
 ```
 
-Next, we generate the graph model using the basic building blocks -- vertices and edges.
+### Building the Graph
 
-```java
+Next, we generate the graph model using the basic building blocks: vertices and edges.
+Each employee is a vertex, and each edge points from a supervisor to a direct report.
+
+```scala
 val verticesRdd: RDD[(VertexId, Employee)] = employeeDf
   .select($"employeeId", concat($"firstName", lit(" "), $"lastName"), $"role")
   .rdd.map(emp => (emp.getLong(0), Employee(emp.getString(1), emp.getString(2))))
@@ -189,24 +214,24 @@ val edgesRdd: RDD[Edge[String]] = employeeDf
   .rdd.map(emp => Edge(emp.getLong(0), emp.getLong(1), emp.getString(2)))
 
 
-// Define a default employee in case there are missing employee referenced in Graph
+// Define a default employee in case the graph refers to a missing employee
 val missingEmployee = Employee("John Doe", "Unknown")
 
 // Let's build the graph model
 val employeeGraph: Graph[Employee, String] = Graph(verticesRdd, edgesRdd, missingEmployee)
 ```
 
-Let's create case classes to model the vertex values as well as the messages
-that will be used for the Pregel API. I recommend, using case classes as oppose
-to tuples when working in Spark as it improves code readability.
+Let's create case classes to model the vertex values, as well as the messages
+that will be used by the Pregel API. I recommend using case classes as opposed
+to tuples when working in Spark, as they make the code more readable.
 
-```java
+```scala
 // The structure of the message to be passed to vertices
 case class EmployeeMessage(
   currentId: Long, // Tracks the most recent vertex appended to path and used for flagging isCyclic
-  level: Int, // The number of up-line supervisors (level in reporting heirarchy)
+  level: Int, // The number of up-line supervisors (level in reporting hierarchy)
   head: String, // The top-most supervisor
-  path: List[String], // The reporting path to the the top-most supervisor
+  path: List[String], // The reporting path to the top-most supervisor
   isCyclic: Boolean, // Is the reporting structure of the employee cyclic
   isLeaf: Boolean // Is the employee rank and file (no down-line reporting employee)
 )
@@ -219,13 +244,13 @@ case class EmployeeValue(
   head: String, // Initial value is this employee's name
   path: List[String], // Initial value contains this employee's name only
   isCyclic: Boolean, // Initial value is false
-  isLeaf: Boolean // Initial value is true
+  isLeaf: Boolean // Initial value is false
 )
 ```
 
 Let's initialize the vertex values.
 
-```java
+```scala
 // Initialize the employee vertices
 val employeeValueGraph: Graph[EmployeeValue, String] = employeeGraph.mapVertices { (id, v) =>
   EmployeeValue(
@@ -240,12 +265,20 @@ val employeeValueGraph: Graph[EmployeeValue, String] = employeeGraph.mapVertices
 }
 ```
 
-Now, let's encode the graph algorithm using the Pregel API superstep functions
-making sure to handle cyclic structures (ex. A reports to B, B reports to C, and
-C reports to A). In case of a cyclic structures, we will use an `isCyclic` flag
-to indicate all employees in the cycle.
+### Writing the Supersteps
 
-```java
+Now, let's encode the graph algorithm using the three functions that Pregel needs:
+
+1. `vprog` updates the value of a vertex when it receives a message.
+2. `sendMsg` decides what message to send along each edge.
+3. `mergeMsg` combines the messages when a vertex receives more than one.
+
+We also have to handle cyclic structures (e.g., A reports to B, B reports to C, and
+C reports to A). This shouldn't happen in a real org chart, but it can happen in real
+data, and it would keep the algorithm running forever. In this case, we will use an
+`isCyclic` flag to mark all the employees in the cycle.
+
+```scala
 /**
   * Step 1: Mutate the value of the vertices, based on the message received
   */
@@ -326,9 +359,11 @@ def sendMsg(
 def mergeMsg(msg1: EmployeeMessage, msg2: EmployeeMessage): EmployeeMessage = msg2
 ```
 
+### Running It
+
 Let's run the graph algorithm.
 
-```java
+```scala
 val initialMsg = EmployeeMessage(
   currentId = 0L,
   level = 0,
@@ -355,27 +390,38 @@ val resultDf = results
 display(resultDf)
 ```
 
-The vertex values' `path` column contains all the employees upper management
-chain.
+The `path` column contains each employee's entire upper management chain.
 
-![](/img/descendant-1.png)
-
+![The result for each employee: their level, the head of the organization, and the path from the head down to them](/img/descendant-1.png)
 
 Finally, we can generate the descendant table by doing a simple `flatMap` on the
-`path`. You can now use the `access` column to join with your fact table,
-similarly to how `ReportingTo` works in our initial example.
+`path`. You can now filter on the `access` column, similar to how `ReportingTo` works in
+our initial example. One difference is that each employee is also paired with themselves,
+so everyone can see their own record.
 
-```java
+```scala
 val acl = results.
   vertices.flatMap { case (id, v) =>
     v.path.map(p => ((id, v.name, p, v.level, v.head, v.path.reverse.mkString(">"), v.isCyclic, v.isLeaf)))
   }.toDF("id", "employee", "access", "level", "head", "path", "cyclic", "leaf")
 display(acl)
-
 ```
-![](/img/descendant-2.png)
 
-You can find [the entire code on
-[Github](https://github.com/faeldon/descendant-table). I've tested the code on
-Scala 2.11, Spark 5.5. The code is a Databricks Scala notebook that you can
-easily import and run on your own Apache Spark cluster.
+![The descendant table, with one row for each employee and person who can access their record](/img/descendant-2.png)
+
+## Before You Use It
+
+There are a few things to know if you want to use this on your own data:
+
+- **One manager per employee.** `mergeMsg` keeps only one message, so an employee with two
+  managers will only get one of the two reporting paths.
+- **Names are not unique.** I used names in the path to make the example easy to read. Use the
+  employee ID for real access control, so two people with the same name don't see each other's
+  records.
+- **The `leaf` column is always false here.** The flag starts as `false`, so it never marks anyone.
+  To mark the employees with no direct reports, start `isLeaf` as `true`.
+
+You can find [the entire code on GitHub](https://github.com/faeldon/descendant-table). I've
+tested the code on Databricks Runtime 5.5, which uses Scala 2.11 and Spark 2.4. It is a
+Databricks Scala notebook that you can easily import and run on your own cluster. The `display`
+function only works on Databricks, so use `show()` if you are running Spark somewhere else.
