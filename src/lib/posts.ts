@@ -47,7 +47,11 @@ export const excerpt = (body: string, pruneLength = 200) => {
 export const timeToRead = (body: string) =>
   Math.max(1, Math.round(plainText(body.replace(/`[^`]*`/g, ' ')).split(' ').length / 265))
 
-// MM/DD/YYYY, as the formatString the Gatsby queries used. Frontmatter dates are UTC midnight.
+// What the home page says under a post's title: its written summary, else its opening words.
+export const summaryOf = (post: Post) => post.data.summary ?? excerpt(post.body ?? '')
+
+// "December 28, 2026", or "Dec 28" where the year is already shown. Frontmatter dates are UTC midnight.
 export const formatDate = (date: Date) =>
-  [date.getUTCMonth() + 1, date.getUTCDate()].map((n) => String(n).padStart(2, '0')).join('/') +
-  `/${date.getUTCFullYear()}`
+  date.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' })
+export const formatDay = (date: Date) =>
+  date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' })

@@ -20,7 +20,7 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm run build
-      # Published URLs don't move, and the built pages keep the form, kill switch and SEO tags.
+      # Published URLs don't move, and the built pages keep the kill switch and SEO tags.
       - run: npm run check:urls
       - run: npm run check:dist
 

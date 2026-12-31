@@ -1,0 +1,16 @@
+---
+// A post's h3, with a link to itself: [slug].astro hands it to the MDX in place of the plain tag.
+interface Props {
+  id?: string
+}
+const { id } = Astro.props
+---
+
+<h3 id={id}>
+  <slot />
+  {id && (
+    <a class="section-link" href={`#${id}`} aria-label="Link to this section">
+      #
+    </a>
+  )}
+</h3>

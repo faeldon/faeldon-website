@@ -1,32 +1,53 @@
 ---
+import { Image } from 'astro:assets'
 import config from '../config'
+import favicon from '../favicon.png'
 ---
 
-<header>
-  <div class="content">
-    <a href="/">{config.siteTitle}</a>
-  </div>
+<header class="page">
+  <a class="name" href="/">
+    <Image src={favicon} width={36} height={36} densities={[1, 2]} alt="" loading="eager" />
+    {config.siteTitle}
+  </a>
+  <nav aria-label="Main">
+    <a class="tap" href="/#posts">
+      Posts
+    </a>
+    <a class="tap" href="/#projects">
+      Projects
+    </a>
+  </nav>
 </header>
 
 <style>
   header {
-    background: linear-gradient(45deg, var(--primary-dark), var(--primary-lighter));
-    grid-column: 1 / -1;
-    margin-left: -1rem;
-    margin-right: -1rem;
-    padding: 2rem 2rem 5rem 2rem;
-    box-shadow: inset 0px -10px 30px 0px rgba(0, 0, 0, 0.1);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding-top: 14px;
+    padding-bottom: 14px;
   }
-  .content {
-    max-width: var(--max-width);
-    margin: 0 auto;
+  .name {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 44px;
+    color: var(--ink);
+    font-family: var(--font-serif);
+    font-weight: 700;
+    font-size: 18px;
+    line-height: 1.2;
   }
-  a {
-    color: var(--white);
-    font-size: 1.2rem;
+  .name img {
+    flex: none;
   }
-  a:hover {
-    opacity: 0.85;
-    color: var(--white);
+  nav {
+    display: flex;
+    gap: 24px;
+    font-size: 16px;
+  }
+  nav a {
+    color: var(--text);
   }
 </style>

@@ -29,9 +29,6 @@ link and search result for that post.
 - **The service worker.** `public/sw.js` unregisters the worker the Gatsby site installed.
   Deleting it, caching it, or registering anything at `/sw.js` can leave returning visitors on
   the old cached site.
-- **The contact form.** `src/pages/contact.astro` works only while Netlify recognises the form
-  (`name="contact-form"`, `data-netlify`, the honeypot, `form-name`, `action="/success"`). A
-  broken form fails silently and messages are lost.
 - **Astro or MDX major upgrades.** CI's `automerge` job leaves Dependabot's majors unmerged on
   purpose. They touch every page and the content collection.
 

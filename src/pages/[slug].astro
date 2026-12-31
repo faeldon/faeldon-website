@@ -1,15 +1,14 @@
 ---
 import { render } from 'astro:content'
 import BaseLayout from '../layouts/BaseLayout.astro'
-import Wrapper from '../components/Wrapper.astro'
-import Header from '../components/Header.astro'
-import PostMeta from '../components/PostMeta.astro'
-import PrevNext from '../components/PrevNext.astro'
-import { getSortedPosts, postSlug, type Post } from '../lib/posts'
+import PostH2 from '../components/PostH2.astro'
+import PostH3 from '../components/PostH3.astro'
+import { projectUrl } from '../projects'
+import { formatDate, getSortedPosts, postPath, postSlug, timeToRead, type Post } from '../lib/posts'
 
 export async function getStaticPaths() {
   const posts = await getSortedPosts()
-  // Newest first: "next" is the newer post, "prev" the older one, as gatsby-node.js paired them.
+  // Newest first: "next" is the newer post, "prev" the older one.
   return posts.map((post, i) => ({
     params: { slug: postSlug(post) },
     props: { post, next: posts[i - 1], prev: posts[i + 1] },
@@ -22,63 +21,226 @@ interface Props {
   next?: Post
 }
 const { post, prev, next } = Astro.props
-const { Content } = await render(post)
+const { title, subtitle, date, project } = post.data
+const { Content, headings } = await render(post)
+const sections = headings.filter((heading) => heading.depth === 2)
 ---
 
 <BaseLayout post={post}>
-  <Wrapper>
-    <Header />
-    <article class="card">
-      <h1>{post.data.title}</h1>
-      <PostMeta post={post} />
-      <div class="post-content">
-        <Content />
-      </div>
-      <PrevNext prev={prev} next={next} />
+  <div class="head">
+    <h1>{title}</h1>
+    {subtitle && <p class="subtitle">{subtitle}</p>}
+    <p class="meta">
+      {formatDate(date)} · {timeToRead(post.body ?? '')} min read
+      {project && (
+        <>
+          {' '}
+          · Project: <a href={projectUrl(project)}>{project} on GitHub</a>
+        </>
+      )}
+    </p>
+  </div>
+  <div class="body">
+    {/* One section or none needs no list of them. */}
+    {sections.length > 1 && (
+      <nav aria-label="On this page">
+        <p>On this page</p>
+        {sections.map(({ slug, text }) => (
+          <a href={`#${slug}`}>{text}</a>
+        ))}
+      </nav>
+    )}
+    <article class:list={['post-content', { alone: sections.length < 2 }]}>
+      <Content components={{ h2: PostH2, h3: PostH3 }} />
     </article>
-  </Wrapper>
+  </div>
+  <nav class="more" aria-label="More posts">
+    {prev && (
+      <a class="post" href={postPath(prev)}>
+        <span class="meta">Previous post</span>
+        {prev.data.title}
+      </a>
+    )}
+    {next && (
+      <a class="post" href={postPath(next)}>
+        <span class="meta">Next post</span>
+        {next.data.title}
+      </a>
+    )}
+    <a class="tap" href="/#posts">
+      All posts
+    </a>
+  </nav>
 </BaseLayout>
 
 <style>
-  article {
-    max-width: 1000px;
-    padding: 2rem 4.5rem;
+  .head {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: clamp(28px, 4.4vw, 52px) 0 32px;
+    border-bottom: 1px solid var(--rule);
   }
   h1 {
-    margin-bottom: 1rem;
+    font-size: clamp(32px, 3.8vw, 48px);
+    line-height: 1.16;
+    letter-spacing: -0.01em;
   }
-  .post-content {
-    margin-top: 4rem;
+  .subtitle {
+    max-width: 680px;
+    font-size: 20px;
+    line-height: 1.55;
   }
-  article :global(p) {
-    font-size: 1.1rem;
-    letter-spacing: -0.003em;
-    line-height: 1.58;
+
+  /* The list of sections comes first, for a phone and a screen reader, and sits at the side on a wide screen. */
+  .body {
+    display: flex;
+    flex-direction: row-reverse;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 24px 56px;
+    padding: 32px 0 56px;
+  }
+  .body nav {
+    flex: none;
+    display: flex;
+    flex-direction: column;
+    width: 180px;
+    font-size: 16px;
+    line-height: 1.4;
+  }
+  .body nav p {
+    margin-bottom: 4px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .body nav a {
+    padding: 10px 0;
+    color: var(--text);
+  }
+  article {
+    flex: 1 1 0;
+    min-width: 0;
+    max-width: 620px;
+    margin-right: auto;
+    font-size: 18px;
+    line-height: 1.7;
+  }
+  @media (max-width: 800px) {
+    .body {
+      flex-direction: column;
+    }
+    .body nav,
+    article {
+      width: 100%;
+      flex: none;
+    }
+    /* Side by side, so the post itself starts sooner. */
+    .body nav {
+      flex-flow: row wrap;
+      gap: 0 22px;
+    }
+    .body nav p {
+      width: 100%;
+    }
+  }
+
+  .more {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px 40px;
+    padding: 24px 0 32px;
+    border-top: 1px solid var(--rule);
+  }
+  .more .post {
+    flex: 0 1 320px;
+    color: var(--ink);
+    font-family: var(--font-serif);
+    font-size: 19px;
+    font-weight: 700;
+    line-height: 1.35;
+  }
+  .more .meta {
+    display: block;
+    font-family: var(--font-sans);
+    font-weight: 400;
+    line-height: 1.65;
+  }
+
+  /* What the MDX renders. */
+  article :global(> * + *) {
+    margin-top: 20px;
+  }
+  article :global(> h2) {
+    margin-top: 48px;
+    font-size: 27px;
+  }
+  article :global(> h3) {
+    margin-top: 36px;
+    font-size: 21px;
+  }
+  article :global(> :first-child) {
+    margin-top: 0;
+  }
+  article :global(.section-link) {
+    margin-left: 0.3em;
+    color: var(--faint);
+    font-weight: 400;
+  }
+  article :global(ul),
+  article :global(ol) {
+    margin-bottom: 0;
+    padding-left: 1.4em;
+  }
+  article :global(li + li) {
+    margin-top: 6px;
+  }
+  article :global(blockquote) {
+    margin-left: 0;
+    margin-right: 0;
+    padding-left: 20px;
+    border-left: 3px solid var(--accent);
+  }
+  article :global(code) {
+    color: var(--ink);
+    font-family: var(--font-mono);
+    font-size: 0.89em;
+    overflow-wrap: break-word;
   }
   article :global(pre) {
-    padding: 0.75rem;
-    border-radius: 5px;
-    margin-bottom: 1rem;
+    margin-bottom: 0;
+    padding: 18px 20px;
+    overflow-x: auto;
+    border-radius: 8px;
+    background-color: var(--code-bg) !important; /* over the theme's inline white */
+    font-size: 15px;
+    line-height: 1.7;
+  }
+  article :global(pre code) {
+    font-size: inherit;
+    overflow-wrap: normal;
+  }
+  article :global(table) {
+    border-collapse: collapse;
     font-size: 16px;
   }
-  article :global(img) {
-    max-width: 100%;
+  article :global(th),
+  article :global(td) {
+    padding: 8px 14px;
+    border: 1px solid var(--rule);
+    text-align: left;
+  }
+  article :global(th) {
+    color: var(--ink);
   }
   article :global(iframe) {
     max-width: 100%;
     border: 0;
   }
-  @media (max-width: 1200px) {
-    article {
-      padding: 3rem 3rem;
-    }
-  }
-  @media (max-width: 600px) {
-    article {
-      padding: 2rem 1.5rem;
-    }
-    article :global(p) {
-      font-size: 1rem;
-    }
+  /* With no list beside it, an embed may use the whole column. */
+  article.alone :global(> iframe) {
+    max-width: min(var(--page-width), 100vw - 48px);
   }
 </style>

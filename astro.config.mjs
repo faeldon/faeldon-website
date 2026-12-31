@@ -16,6 +16,6 @@ export default defineConfig({
   // Astro's default processor gives headings their ids with github-slugger, the ids the Gatsby site
   // used, so deep links to a heading hold. check:dist fails a post heading without one.
   markdown: {
-    shikiConfig: { theme: 'dark-plus' },
+    shikiConfig: { theme: 'light-plus' },
   },
 })

@@ -13,14 +13,12 @@ It follows the [JAMstack architecture](https://jamstack.org) by using Git as a s
 
 This repo is built with [Astro](https://astro.build/), and [Netlify](https://www.netlify.com)
 
-Web design by [LekoArts Minimal Blog](https://github.com/LekoArts/gatsby-starter-minimal-blog)
+The design started from [LekoArts Minimal Blog](https://github.com/LekoArts/gatsby-starter-minimal-blog).
 
 ## Features
 
 - Articles in MDX ([@astrojs/mdx](https://docs.astro.build/en/guides/integrations-guide/mdx/))
 - Code highlighting (with [Shiki](https://shiki.style/))
-- No client-side JavaScript
-- Netlify Contact Form
 - Categories
 - WebApp Manifest Support
 - SEO

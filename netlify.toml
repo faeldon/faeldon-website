@@ -16,3 +16,15 @@
   from = "/sitemap.xml"
   to = "/sitemap-index.xml"
   status = 301
+
+# The contact page and its thank-you page are gone; old links to them go home. Netlify matches
+# each path with and without the trailing slash.
+[[redirects]]
+  from = "/contact/"
+  to = "/"
+  status = 301
+
+[[redirects]]
+  from = "/success/"
+  to = "/"
+  status = 301

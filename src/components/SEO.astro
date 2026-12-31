@@ -2,7 +2,7 @@
 import { getImage } from 'astro:assets'
 import config from '../config'
 import favicon from '../favicon.png'
-import { excerpt, postPath, type Post } from '../lib/posts'
+import { excerpt, postPath, summaryOf, type Post } from '../lib/posts'
 
 interface Props {
   title?: string
@@ -14,7 +14,7 @@ const homeURL = config.siteUrl
 const URL = post ? `${homeURL}${postPath(post)}` : new globalThis.URL(Astro.url.pathname, homeURL).href
 const image = `${homeURL}${config.siteBanner}`
 const title = post ? `${post.data.title} | ${config.siteTitle}` : (pageTitle ?? config.siteTitleAlt)
-const description = post ? excerpt(post.body ?? '', 140) : config.siteDescription
+const description = post ? excerpt(summaryOf(post), 160) : config.siteDescription
 const icon = await getImage({ src: favicon, width: 32, height: 32, format: 'png' })
 const author = { '@type': 'Person', name: config.author }
 
