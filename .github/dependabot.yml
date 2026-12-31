@@ -1,5 +1,5 @@
-# Dependency updates. CI's automerge job (.github/workflows/ci.yml) lands the patch and minor npm
-# PRs once the build passes on the current master; majors and Actions updates wait for a person.
+# Dependency updates. CI's automerge job (.github/workflows/ci.yml) merges the patch and minor npm
+# PRs once build passes on them; majors and Actions updates wait for a person.
 # The cooldown holds a new release back five days, so a compromised one is usually pulled before a
 # PR opens; it applies to version updates only, so security fixes still come at once.
 version: 2

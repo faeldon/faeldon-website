@@ -73,9 +73,11 @@ needs a new component or integration. Its path goes into `scripts/expected-urls.
 #### The path to users
 
 Every push to `master` deploys: Netlify builds and publishes it to james.faeldon.com within
-minutes, with no release step in between. CI's `automerge` job also lands Dependabot's patch and
-minor npm PRs (Monday mornings, and security fixes as they come), and those deploy the same way
-without passing through this process.
+minutes, with no release step in between. A pull request that `/sdlc:close` opens merges
+itself by rebase once the required `build` check passes. An admin's direct push to `master`
+deploys without waiting for it. CI's `automerge` job also merges Dependabot's patch and minor npm
+PRs (Monday mornings, and security fixes as they come) once `build` passes, and those deploy the
+same way without passing through this process.
 
 ### Stage 6 — Maintain → `/sdlc:health`
 

@@ -23,12 +23,14 @@ target = "github"
 base = "master"
 # Commits and pull requests don't name the agent; .claude/settings.json blanks its attribution.
 attribution = false
-# Changes land through pull requests on GitHub, merged there with "Rebase and merge", so CI runs
-# before master deploys.
+# Changes land through pull requests on GitHub. One that /sdlc:close opens merges itself by rebase
+# once the required build check passes, so CI runs before master deploys.
 land = "pr"
 # An admin may also land a change directly: close offers it beside the pull request each time. It
 # deploys without waiting for CI.
 direct = "admin"
+# The CI check a pull request must pass before a factory landing merges it.
+pr_checks = ["build"]
 
 [review]
 # The paths behind AGENTS.md's invariants: slug derivation, the Netlify form, the service-worker
