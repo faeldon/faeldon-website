@@ -8,13 +8,65 @@ categories:
 summary: "The DSWD published its COVID19 situation reports twice a day as Word documents. I wrote scripts to clean and geocode them into data a machine can read, and put the results on a public dashboard."
 ---
 
-The Department of Social Welfare and Development (DSWD) collates data from various field offices on the cost of assistance provided to families affected by COVID 19 in the Philippines.
+The Department of Social Welfare and Development (DSWD) collates data from its field offices on the
+cost of assistance provided to families affected by COVID-19 in the Philippines.
 
-The situation report is available every 6:00 am and 6:00 pm as published on the [DROMIC COVID19 webpage](https://dromic.dswd.gov.ph/coronoavirus-disease-covid-19-31-dec-2019/).
+It publishes a situation report twice a day, as of 6:00 AM and 6:00 PM, on the website of its
+Disaster Response Operations Monitoring and Information Center
+([DROMIC](https://dromic.dswd.gov.ph/)). The numbers are all there, down to each city and
+municipality. The problem is that every report is a Microsoft Word document, so you can't sort it,
+chart it, or compare one day with the next.
 
-I wrote scripts to clean, geocode and convert the MS Word Documents to [machine readable data](https://docs.google.com/spreadsheets/d/1eS44h4aIvjXspFFnTd3rEepKaL0nQNcMX_Z8Jnfclp4/edit?usp=sharing) and made it available via a [public dashboard](https://public.tableau.com/profile/james.faeldon#!/vizhome/PhilippinesCOVID19CostofAssistance/Dashboard).
+I wrote scripts to clean, geocode, and convert the documents into
+[machine-readable data](https://docs.google.com/spreadsheets/d/1eS44h4aIvjXspFFnTd3rEepKaL0nQNcMX_Z8Jnfclp4/edit?usp=sharing),
+and put the results on a
+[public dashboard](https://public.tableau.com/app/profile/james.faeldon/viz/PhilippinesCOVID19CostofAssistance/Dashboard).
 
-You can find [the entire code on Github](https://github.com/altcoder/dromic-covid19-sitreps).
+## What's in the Data
+
+There are two datasets for each report:
+
+- **Cost of assistance:** how much was given in every city and municipality, split by who gave it:
+  the DSWD, the local government, NGOs, or others.
+- **Funds and stockpiles:** the standby funds, family food packs, and other relief items available
+  at each DSWD office.
+
+## Cleaning the Reports
+
+Reading a table from a Word document is easy with
+[python-docx](https://python-docx.readthedocs.io). The hard part is that people typed these reports
+by hand, twice a day, in the middle of a pandemic. The layout kept changing in small ways, and each
+one could break the script. Here are some that I had to handle:
+
+- An amount in report 46 was typed as `540.000.00`.
+- The table header in report 28 was taller than usual, so the data started two rows lower.
+- The label for the provincial government of Laguna was missing in report 38.
+- Cotabato City was listed under Sultan Kudarat, but it has its own code in the official list.
+
+## Geocoding
+
+The reports only have place names, and names alone are not enough to draw a map. Many towns in the
+Philippines share the same name, and the spelling in the reports doesn't always match the official
+one.
+
+So I match each place using its region, province, and name together, and add its Philippine Standard
+Geographic Code (PSGC), latitude, and longitude. A second lookup table covers the names that DSWD
+writes differently. Any place that still doesn't match goes to a separate file, so I can fix it
+instead of losing it.
+
+With the PSGC in place, you can also join the data with other government statistics, like
+population.
+
+## Keeping It Updated
+
+The scripts are Python notebooks that run as scheduled jobs on
+[Apache Airflow](https://airflow.apache.org). Once a day, a job checks the DROMIC page for new
+reports, downloads them, runs the notebooks, and uploads the results to Google Sheets. It can also
+load them to Amazon S3 and Snowflake if you have your own.
+
+I kept it going until June 2020. By then it had covered 166 reports, from March 20 to June 12.
+
+You can find [the entire code on GitHub](https://github.com/altcoder/dromic-covid19-sitreps),
+together with the original Word documents.
 
 <iframe src="https://public.tableau.com/views/PhilippinesCOVID19CostofAssistance/Dashboard?:showVizHome=no&:embed=true" width="850" height="1550"></iframe>
-
