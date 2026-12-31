@@ -33,19 +33,17 @@ check(
   'Tableau iframe present',
 )
 
-// R7: the react-live block is a static, highlighted code block, and no React ships anywhere.
-const alive = read('this-blog-site-is-alive/index.html')
+// R7: code blocks are static, highlighted HTML, and no React ships anywhere.
 check(
   'R7',
-  /<pre class="astro-code[^"]*"[^>]*data-language="js"[\s\S]*>render</.test(alive),
-  'live demo is a js code block',
+  /<pre class="astro-code[^"]*"[^>]*data-language="sql"[\s\S]*>select</.test(graphx),
+  'a post code block is highlighted at build time',
 )
-check('R7', !/<script(?! type="application\/ld\+json")/.test(alive), 'live demo page ships no script')
 check('R7', !files.some((path) => /react/i.test(path)), 'no React bundle in dist/')
 
-// The redesign: the contact page is gone, and Netlify sends its two URLs home.
-check('redesign', !existsSync('dist/contact') && !existsSync('dist/success'), 'no contact or success page')
-for (const from of ['/contact', '/success']) {
+// Pages taken down on purpose: Netlify sends their URLs home.
+for (const from of ['/contact', '/success', '/this-blog-site-is-alive']) {
+  check('redesign', !existsSync(join('dist', from)), `${from} has no page`)
   check(
     'redesign',
     redirects.some((r) => r.from === from && r.to === '/' && r.status === 301),
@@ -72,7 +70,7 @@ for (const page of pages) {
   )
 }
 check('R10', read('index.html').includes('"@type":"WebSite"'), 'index has WebSite JSON-LD')
-check('R10', alive.includes('"@type":"BlogPosting"'), 'posts have BlogPosting JSON-LD')
+check('R10', graphx.includes('"@type":"BlogPosting"'), 'posts have BlogPosting JSON-LD')
 check('R10', existsSync('dist/sitemap-index.xml'), 'sitemap-index.xml generated')
 check('R10', read('robots.txt').includes('/sitemap-index.xml'), 'robots.txt points at sitemap-index.xml')
 
