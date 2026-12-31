@@ -1,0 +1,111 @@
+---
+// A post's list of sections. On a wide screen it stays in view and marks the section being read.
+interface Props {
+  sections: { slug: string; text: string }[]
+}
+const { sections } = Astro.props
+---
+
+<nav class="outline" aria-label="On this page">
+  <p>On this page</p>
+  {sections.map(({ slug, text }) => (
+    <a href={`#${slug}`}>{text}</a>
+  ))}
+</nav>
+
+<script>
+  // Without this the list still works; it just doesn't mark a section.
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('.outline a')]
+  const headings = links.map((link) => document.getElementById(decodeURIComponent(link.hash.slice(1)))!)
+  const mark = (current?: HTMLAnchorElement) => {
+    for (const link of links) {
+      if (link === current) link.setAttribute('aria-current', 'location')
+      else link.removeAttribute('aria-current')
+    }
+  }
+
+  // The section a link led to. It stays marked until the reader moves on, even when it's too near the
+  // end of the page to reach the top of the window.
+  let chosen = -1
+  const choose = (hash: string) => {
+    chosen = links.findIndex((link) => link.hash === hash)
+    update()
+  }
+
+  const update = () => {
+    const tops = headings.map((heading) => heading.getBoundingClientRect().top)
+    if (tops[chosen] < -1 || tops[chosen] > innerHeight) chosen = -1
+    // Otherwise it's the last section whose heading is above a line near the top of the window. Over the
+    // last screenful the line moves to the bottom, so the closing sections get their turn too.
+    const end = document.documentElement.scrollHeight - innerHeight
+    const last = Math.min(innerHeight, end)
+    const through = last > 0 ? Math.max(0, 1 - (end - scrollY) / last) : 0
+    const line = 120 + through * (innerHeight - 120)
+    mark(links[chosen] ?? links[tops.findLastIndex((top) => top <= line)])
+  }
+
+  for (const moved of ['wheel', 'touchmove', 'pointerdown', 'keydown']) {
+    addEventListener(moved, () => (chosen = -1), { passive: true })
+  }
+  // The outline's own links, and the # beside each heading.
+  document.addEventListener('click', (event) => {
+    const link = (event.target as Element).closest<HTMLAnchorElement>('a[href^="#"]')
+    if (link) requestAnimationFrame(() => choose(link.hash))
+  })
+  addEventListener('hashchange', () => choose(location.hash))
+  addEventListener('load', () => choose(location.hash))
+  addEventListener('scroll', update, { passive: true })
+  addEventListener('resize', update)
+  update()
+</script>
+
+<style>
+  .outline {
+    position: sticky;
+    top: 24px;
+    flex: none;
+    display: flex;
+    flex-direction: column;
+    width: 196px;
+    max-height: calc(100vh - 48px);
+    overflow-y: auto;
+    font-size: 16px;
+    line-height: 1.4;
+  }
+  p {
+    margin-bottom: 8px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  a {
+    padding: 8px 0 8px 14px;
+    border-left: 2px solid var(--rule-light);
+    color: var(--text);
+  }
+  a[aria-current] {
+    border-left-color: var(--accent);
+    color: var(--ink);
+    font-weight: 600;
+  }
+  /* On a phone there's no room beside the post: the links sit side by side above it, so it starts sooner. */
+  @media (max-width: 800px) {
+    .outline {
+      position: static;
+      flex-flow: row wrap;
+      gap: 0 22px;
+      width: 100%;
+      max-height: none;
+    }
+    p {
+      width: 100%;
+      margin-bottom: 4px;
+    }
+    a,
+    a[aria-current] {
+      padding: 10px 0;
+      border-left: 0;
+      color: var(--text);
+      font-weight: 400;
+    }
+  }
+</style>

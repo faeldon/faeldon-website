@@ -116,9 +116,12 @@ check(
   'index excerpts skip link and note lines',
 )
 
-// The redesign: the home page lists every post, and no page ships a script.
-const scripted = pages.filter((path) => /<script(?! type="application\/ld\+json")/.test(readFileSync(path, 'utf8')))
-check('redesign', scripted.length === 0, `no page ships a script ${scripted.join(', ')}`)
+// The redesign: the home page lists every post, and only a post's outline ships a script.
+const scripted = pages.filter((path) => {
+  const html = readFileSync(path, 'utf8')
+  return /<script(?! type="application\/ld\+json")/.test(html) && !html.includes('aria-label="On this page"')
+})
+check('redesign', scripted.length === 0, `no page without an outline ships a script ${scripted.join(', ')}`)
 const postPages = pages.filter((path) => readFileSync(path, 'utf8').includes('"@type":"BlogPosting"'))
 const listed = [...index.matchAll(/<article\b/g)]
 check(

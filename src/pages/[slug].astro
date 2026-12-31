@@ -1,6 +1,7 @@
 ---
 import { render } from 'astro:content'
 import BaseLayout from '../layouts/BaseLayout.astro'
+import Outline from '../components/Outline.astro'
 import PostH2 from '../components/PostH2.astro'
 import PostH3 from '../components/PostH3.astro'
 import { projectUrl } from '../projects'
@@ -42,14 +43,7 @@ const sections = headings.filter((heading) => heading.depth === 2)
   </div>
   <div class="body">
     {/* One section or none needs no list of them. */}
-    {sections.length > 1 && (
-      <nav aria-label="On this page">
-        <p>On this page</p>
-        {sections.map(({ slug, text }) => (
-          <a href={`#${slug}`}>{text}</a>
-        ))}
-      </nav>
-    )}
+    {sections.length > 1 && <Outline sections={sections} />}
     <article class:list={['post-content', { alone: sections.length < 2 }]}>
       <Content components={{ h2: PostH2, h3: PostH3 }} />
     </article>
@@ -101,23 +95,6 @@ const sections = headings.filter((heading) => heading.depth === 2)
     gap: 24px 56px;
     padding: 32px 0 56px;
   }
-  .body nav {
-    flex: none;
-    display: flex;
-    flex-direction: column;
-    width: 180px;
-    font-size: 16px;
-    line-height: 1.4;
-  }
-  .body nav p {
-    margin-bottom: 4px;
-    font-weight: 600;
-    color: var(--ink);
-  }
-  .body nav a {
-    padding: 10px 0;
-    color: var(--text);
-  }
   article {
     flex: 1 1 0;
     min-width: 0;
@@ -130,18 +107,9 @@ const sections = headings.filter((heading) => heading.depth === 2)
     .body {
       flex-direction: column;
     }
-    .body nav,
     article {
       width: 100%;
       flex: none;
-    }
-    /* Side by side, so the post itself starts sooner. */
-    .body nav {
-      flex-flow: row wrap;
-      gap: 0 22px;
-    }
-    .body nav p {
-      width: 100%;
     }
   }
 
@@ -172,6 +140,9 @@ const sections = headings.filter((heading) => heading.depth === 2)
   /* What the MDX renders. */
   article :global(> * + *) {
     margin-top: 20px;
+  }
+  article :global(:is(h2, h3)) {
+    scroll-margin-top: 24px;
   }
   article :global(> h2) {
     margin-top: 48px;
