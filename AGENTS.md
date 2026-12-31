@@ -39,7 +39,9 @@ There are no unit tests. CI (`.github/workflows/ci.yml`) runs lint, build and bo
 - **Pages:** `src/pages/[slug].astro` (one per post, prev/next by date), `index.astro`,
   `categories/index.astro`, `categories/[category].astro`, and
   `manifest.webmanifest.ts` (icons resized from `src/favicon.png`).
-- **No client-side JavaScript:** the pages ship none, and the home page lists every post.
+- **Client-side JavaScript** is one small script in `src/components/Outline.astro`, which marks the
+  section being read in a post's *On this page* list. The list works without it, and `check:dist`
+  fails a page with no outline that ships a script.
 - **Layout:** `src/layouts/BaseLayout.astro` holds the `<head>` (fonts from `@fontsource`,
   `src/styles/global.css`, and `src/components/SEO.astro` for meta, OG and Twitter tags, the
   canonical link and JSON-LD), the header and the footer. Site metadata is in `src/config.ts`. The
