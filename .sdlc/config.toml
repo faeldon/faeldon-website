@@ -26,6 +26,9 @@ attribution = false
 # Changes land through pull requests on GitHub, merged there with "Rebase and merge", so CI runs
 # before master deploys.
 land = "pr"
+# An admin may also land a change directly: close offers it beside the pull request each time. It
+# deploys without waiting for CI.
+direct = "admin"
 
 [review]
 # The paths behind AGENTS.md's invariants: slug derivation, the Netlify form, the service-worker
