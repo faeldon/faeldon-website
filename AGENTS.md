@@ -23,6 +23,18 @@ builds and deploys every push to `master`.
 There are no unit tests. CI (`.github/workflows/ci.yml`) runs lint, build and both checks, as its
 `build` job, on every pull request and every push to `master`.
 
+## How changes are made
+
+- **Content, documentation and small configuration** (Tier 0) skip the SDLC workflow: posts,
+  wording, links, redirects, the project list, small visual fixes, docs and GitHub settings, as
+  long as the docs, the code and the site still agree. Make the change, run lint, build and both
+  checks, and show it to James, who says when it goes live.
+- **Big changes to the website or its framework** start with `/sdlc:intent`: a redesign, a new page
+  or feature, a major upgrade, or anything touching how URLs are derived, the service worker, the
+  deploy setup or the required checks. Don't skip it unless James says so.
+
+`.sdlc/SDLC.md` has the full rules, under *Tiers*.
+
 ## Architecture
 
 - **Posts** are `blog/YYYY-MM-DD/index.mdx`, loaded as the `posts` content collection
@@ -51,8 +63,8 @@ There are no unit tests. CI (`.github/workflows/ci.yml`) runs lint, build and bo
   `check:dist` fails a post heading without one. `PostH2.astro` and `PostH3.astro` render a post's
   headings with a `#` link to themselves.
 - **Netlify:** `netlify.toml` pins the build (`npm run build`, `dist`, Node 24), serves `/sw.js`
-  uncached, and redirects `/sitemap.xml` to `/sitemap-index.xml`, and `/contact/` and `/success/`,
-  whose pages are gone, to `/`.
+  uncached, and redirects `/sitemap.xml` to `/sitemap-index.xml`, and the addresses of pages
+  that were taken down to `/`.
 - **Dependabot** (`.github/dependabot.yml`) opens dependency PRs on Monday mornings, Manila
   time, for releases at least five days old (its cooldown), and security fixes as alerts come in.
   CI's `automerge` job merges the patch and minor npm ones by rebase once `build` passes; when
