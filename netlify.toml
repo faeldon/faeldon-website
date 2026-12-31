@@ -28,3 +28,9 @@
   from = "/success/"
   to = "/"
   status = 301
+
+# The first post, a hello world from 2019, was taken down; old links to it go home.
+[[redirects]]
+  from = "/this-blog-site-is-alive/"
+  to = "/"
+  status = 301
