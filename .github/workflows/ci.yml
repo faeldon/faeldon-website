@@ -2,6 +2,7 @@ name: CI
 
 on:
   push:
+    branches: [master]
   pull_request:
 
 permissions:
@@ -23,10 +24,9 @@ jobs:
       - run: npm run check:urls
       - run: npm run check:dist
 
-  # Lands Dependabot's patch and minor npm PRs, only after build passed on this same run. A pull
-  # request run builds github.sha, the PR merged into master as master was then; master is
-  # fast-forwarded to exactly that commit, and GitHub refuses the update if master has moved, so
-  # nothing untested lands and two runs can't both land. master deploys on every push.
+  # Merges Dependabot's patch and minor npm PRs by rebase, only after build passed on this same run
+  # and only at the head commit this run judged. It merges rather than turning on auto-merge, which
+  # GitHub refuses once nothing blocks the PR. master deploys on every push.
   # It never checks out or runs the PR's code. Actions updates edit workflow files, which
   # GITHUB_TOKEN can't push, so they wait for a person, as majors do.
   automerge:
@@ -35,7 +35,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
-      pull-requests: write
+      pull-requests: read
     steps:
       - id: meta
         uses: dependabot/fetch-metadata@25dd0e34f4fe68f24cc83900b1fe3fe149efef98 # v3.1.0
@@ -47,12 +47,19 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REPO: ${{ github.repository }}
           PR: ${{ github.event.pull_request.number }}
-          BASE: ${{ github.event.pull_request.base.ref }}
-          TESTED: ${{ github.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
         run: |
-          if gh api -X PATCH "repos/$REPO/git/refs/heads/$BASE" -f sha="$TESTED" -F force=false >/dev/null; then
-            echo "$BASE fast-forwarded to $TESTED, the commit the build tested."
-          else
-            echo "$BASE moved since the build; asking for a rebase."
-            gh pr comment "$PR" --repo "$REPO" --body "@dependabot rebase"
-          fi
+          for try in 1 2 3 4 5; do
+            now=$(gh pr view "$PR" --repo "$REPO" --json state,headRefOid --jq '.state + " " + .headRefOid')
+            if [ "$now" != "OPEN $HEAD" ]; then
+              echo "#$PR is now $now, not OPEN $HEAD: nothing to land."
+              exit 0
+            fi
+            if gh api -X PUT "repos/$REPO/pulls/$PR/merge" -f merge_method=rebase -f sha="$HEAD"; then
+              echo "#$PR merged by rebase at $HEAD."
+              exit 0
+            fi
+            sleep 15
+          done
+          echo "::error::GitHub refused to merge #$PR five times; its reason is above."
+          exit 1

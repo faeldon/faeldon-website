@@ -19,8 +19,8 @@ with the design of the LekoArts minimal blog starter. Netlify builds and deploys
 - `npm run check:dist`: assertions on the built HTML (the contact form, the service-worker kill
   switch, head tags and JSON-LD, no analytics). Both checks need a fresh `npm run build` first.
 
-There are no unit tests. CI (`.github/workflows/ci.yml`) runs lint, build and both checks on every
-push and pull request.
+There are no unit tests. CI (`.github/workflows/ci.yml`) runs lint, build and both checks, as its
+`build` job, on every pull request and every push to `master`.
 
 ## Architecture
 
@@ -47,9 +47,9 @@ push and pull request.
   uncached, and redirects `/sitemap.xml` to `/sitemap-index.xml`.
 - **Dependabot** (`.github/dependabot.yml`) opens dependency PRs on Monday mornings, Manila
   time, for releases at least five days old (its cooldown), and security fixes as alerts come in.
-  CI's `automerge` job lands the patch and minor npm ones by fast-forwarding `master` to the merge
-  commit the build tested, so they arrive as merge commits; when `master` has moved since, it asks
-  Dependabot to rebase instead. Majors and GitHub Actions updates wait for a person.
+  CI's `automerge` job merges the patch and minor npm ones by rebase once `build` passes; when
+  one conflicts with `master`, Dependabot rebases it without being asked. Majors and GitHub Actions
+  updates wait for a person.
 
 ## Invariants
 
@@ -57,7 +57,8 @@ push and pull request.
   published post's `title`/`slug`, without a redirect in `netlify.toml`. Every new post's path
   goes into `scripts/expected-urls.txt`.
 - **`master` is production.** Anything merged there deploys immediately; it must lint, build and
-  pass both checks.
+  pass both checks. A ruleset on GitHub requires the `build` check before a pull request merges;
+  admins may bypass it, and a direct push deploys without waiting for it.
 - **The contact form stays Netlify-detectable.** Keep `name="contact-form"`, `data-netlify`,
   the `bot-field` honeypot, the hidden `form-name` input and `action="/success"` in
   `src/pages/contact.astro`.
