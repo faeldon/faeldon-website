@@ -12,7 +12,7 @@ export const GET: APIRoute = async () => {
     }),
   )
   const manifest = {
-    name: config.siteTitleAlt,
+    name: config.siteTitleManifest,
     short_name: config.siteTitleManifest,
     description: config.siteDescription,
     start_url: '/',

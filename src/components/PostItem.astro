@@ -1,0 +1,35 @@
+---
+import { formatDate, formatDay, postPath, summaryOf, timeToRead, type Post } from '../lib/posts'
+
+interface Props {
+  post: Post
+  // Leave the year out of the date, where the list already shows it.
+  hideYear?: boolean
+}
+const { post, hideYear = false } = Astro.props
+const { date, title, project } = post.data
+const meta = [hideYear ? formatDay(date) : formatDate(date), project, `${timeToRead(post.body ?? '')} min read`]
+---
+
+<article>
+  <h3>
+    <a href={postPath(post)}>{title}</a>
+  </h3>
+  <p class="meta">{meta.filter(Boolean).join(' · ')}</p>
+  <p>{summaryOf(post)}</p>
+</article>
+
+<style>
+  article {
+    padding-bottom: 36px;
+  }
+  h3 {
+    font-size: 24px;
+  }
+  h3 a {
+    color: var(--ink);
+  }
+  .meta {
+    margin: 4px 0 10px;
+  }
+</style>

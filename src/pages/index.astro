@@ -1,76 +1,137 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro'
-import Wrapper from '../components/Wrapper.astro'
-import Button from '../components/Button.astro'
-import SectionTitle from '../components/SectionTitle.astro'
-import Article from '../components/Article.astro'
-import { getSortedPosts } from '../lib/posts'
+import PostItem from '../components/PostItem.astro'
+import { projects, projectUrl } from '../projects'
+import { getSortedPosts, postPath } from '../lib/posts'
 
 const posts = await getSortedPosts()
+const years = [...new Set(posts.map((post) => post.data.date.getUTCFullYear()))]
+const notes = (name: string) => posts.find((post) => post.data.project === name)
 ---
 
 <BaseLayout>
-  <Wrapper>
-    <div class="hero">
-      <h1>Hi.</h1>
-      <p>I&apos;m James Faeldon a software engineer based in Manila.</p>
-      <a href="/contact/">
-        <Button big>
-          <svg width="1792" height="1792" viewBox="0 0 1792 1792" xmlns="http://www.w3.org/2000/svg">
-            <path d="M1764 11q33 24 27 64l-256 1536q-5 29-32 45-14 8-31 8-11 0-24-5l-453-185-242 295q-18 23-49 23-13 0-22-4-19-7-30.5-23.5t-11.5-36.5v-349l864-1059-1069 925-395-162q-37-14-40-55-2-40 32-59l1664-960q15-9 32-9 20 0 36 11z"></path>
-          </svg>
-          Contact
-        </Button>
-      </a>
-    </div>
-    <div class="content">
-      <SectionTitle>Latest stories</SectionTitle>
-      {posts.map((post) => (
-        <Article post={post} />
-      ))}
-    </div>
-  </Wrapper>
+  <section class="intro">
+    <h1>altcoder</h1>
+    <p>
+      AI is making code cheap. My alternative is to enjoy the craft, build more, and share what I learn along the way.
+    </p>
+  </section>
+
+  <section id="posts" aria-label="Posts">
+    {years.map((year) => (
+      <div class="year">
+        <h2>{year}</h2>
+        <div>
+          {posts
+            .filter((post) => post.data.date.getUTCFullYear() === year)
+            .map((post) => (
+              <PostItem post={post} hideYear />
+            ))}
+        </div>
+      </div>
+    ))}
+  </section>
+
+  <section id="projects">
+    <h2>Projects</h2>
+    {projects.map(({ name, description }) => {
+      const post = notes(name)
+      return (
+        <div class="project">
+          <div>
+            <h3>{name}</h3>
+            <p>{description}</p>
+          </div>
+          <p class="links">
+            {post && (
+              <a class="tap" href={postPath(post)} aria-label={`Notes on ${name}`}>
+                Notes
+              </a>
+            )}
+            <a class="tap" href={projectUrl(name)} aria-label={`${name} on GitHub`}>
+              GitHub
+            </a>
+          </p>
+        </div>
+      )
+    })}
+  </section>
 </BaseLayout>
 
 <style>
-  .content {
-    grid-column: 2;
-    box-shadow: 0 4px 120px rgba(0, 0, 0, 0.1);
-    border-radius: 1rem;
-    padding: 3rem 6rem;
-    overflow: hidden;
+  .intro {
+    container-type: inline-size;
+    padding: clamp(12px, 1.6vw, 20px) 0 clamp(24px, 2.6vw, 32px);
   }
-  @media (max-width: 1200px) {
-    .content {
-      padding: 3rem 2rem;
+  .intro h1 {
+    font-size: clamp(32px, 5cqw, 40px);
+    line-height: 1.16;
+    letter-spacing: -0.01em;
+  }
+  .intro p {
+    margin-top: 8px;
+    line-height: 1.5;
+    text-wrap: pretty;
+  }
+  /* One line the width of the column, for as long as that stays readable. */
+  @container (min-width: 780px) {
+    .intro p {
+      font-size: min(17px, calc(100cqw / 52));
     }
   }
-  @media (max-width: 600px) {
-    .content {
-      padding: 2rem 1.5rem;
-    }
+
+  .year {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 24px;
+    margin-top: 14px;
+    padding-top: 26px;
+    border-top: 1px solid var(--rule);
   }
-  .hero {
-    grid-column: 2;
-    padding: 3rem 2rem 6rem 2rem;
-    text-shadow: 0 12px 30px rgba(0, 0, 0, 0.15);
-    color: var(--grey-dark);
+  .year h2 {
+    flex: 0 0 88px;
+    font-weight: 400;
+    font-size: 22px;
+    line-height: 1.4;
+    color: var(--quiet);
   }
-  .hero p {
-    font-size: 1.68rem;
-    margin-top: -1rem;
+  .year > div {
+    flex: 1 1 440px;
+    min-width: 0;
   }
-  @media (max-width: 1200px) {
-    .hero p {
-      font-size: 1.45rem;
-    }
+
+  #projects {
+    padding: 28px 0 40px;
   }
-  @media (max-width: 600px) {
-    .hero {
-      padding: 2rem 1rem 4rem 1rem;
-    }
-    .hero p {
-      font-size: 1.25rem;
-    }
+  #projects h2 {
+    margin-bottom: 18px;
+    font-size: 28px;
+    line-height: 1.25;
+  }
+  .project {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 32px;
+    padding: 16px 0;
+    border-top: 1px solid var(--rule-light);
+  }
+  .project > div {
+    flex: 1 1 420px;
+    min-width: 0;
+  }
+  .project h3 {
+    font-size: 19px;
+    line-height: 1.35;
+  }
+  .project p {
+    margin-top: 2px;
+    font-size: 16px;
+    line-height: 1.55;
+  }
+  .project .links {
+    display: flex;
+    flex: none;
+    gap: 24px;
   }
 </style>

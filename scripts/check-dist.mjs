@@ -2,6 +2,7 @@
 // unprefixed (R6…), later changes' prefixed with their number (089-R4…).
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
+import { redirects } from './redirects.mjs'
 
 const read = (path) => readFileSync(join('dist', path), 'utf8')
 const walk = (dir) =>
@@ -42,20 +43,15 @@ check(
 check('R7', !/<script(?! type="application\/ld\+json")/.test(alive), 'live demo page ships no script')
 check('R7', !files.some((path) => /react/i.test(path)), 'no React bundle in dist/')
 
-// R8: the contact form Netlify detects at deploy time.
-const contact = read('contact/index.html')
-const form = contact.match(/<form[^>]*>/)?.[0] ?? ''
-for (const attr of [
-  'name="contact-form"',
-  'method="post"',
-  'data-netlify="true"',
-  'data-netlify-honeypot="bot-field"',
-  'action="/success"',
-]) {
-  check('R8', form.includes(attr), `form has ${attr}`)
+// The redesign: the contact page is gone, and Netlify sends its two URLs home.
+check('redesign', !existsSync('dist/contact') && !existsSync('dist/success'), 'no contact or success page')
+for (const from of ['/contact', '/success']) {
+  check(
+    'redesign',
+    redirects.some((r) => r.from === from && r.to === '/' && r.status === 301),
+    `${from} redirects home in netlify.toml`,
+  )
 }
-check('R8', /<input[^>]*name="bot-field"/.test(contact), 'honeypot input present')
-check('R8', /<input type="hidden" name="form-name" value="contact-form"/.test(contact), 'hidden form-name present')
 
 // R9: the kill switch for the old service worker, and no new worker registered.
 check('R9', existsSync('dist/sw.js') && read('sw.js').includes('registration.unregister()'), 'sw.js unregisters itself')
@@ -120,8 +116,20 @@ check(
   'index excerpts skip link and note lines',
 )
 
+// The redesign: the home page lists every post, and no page ships a script.
+const scripted = pages.filter((path) => /<script(?! type="application\/ld\+json")/.test(readFileSync(path, 'utf8')))
+check('redesign', scripted.length === 0, `no page ships a script ${scripted.join(', ')}`)
+const postPages = pages.filter((path) => readFileSync(path, 'utf8').includes('"@type":"BlogPosting"'))
+const listed = [...index.matchAll(/<article\b/g)]
+check(
+  'redesign',
+  postPages.length > 0 && listed.length === postPages.length,
+  `index lists all ${postPages.length} posts`,
+)
+for (const id of ['posts', 'projects']) check('redesign', index.includes(`id="${id}"`), `index has #${id}`)
+
 // 090-R: every breadcrumb names its page by the slash URL too, and post headings keep the ids deep
-// links point at, without the permalink icon the site dropped.
+// links point at, without the Gatsby permalink icon the site dropped.
 for (const page of pages) {
   const html = readFileSync(page, 'utf8')
   const crumbs = [...html.matchAll(/"@type":"BreadcrumbList"[\s\S]*?<\/script>/g)].flatMap((m) =>
@@ -134,7 +142,7 @@ for (const page of pages) {
     `${page} breadcrumb @ids end in /${plain.length ? `: ${plain.join(', ')}` : ''}`,
   )
   check('090-R', !html.includes('class="anchor"'), `${page} has no heading permalink icon`)
-  if (!html.includes('class="post-content"')) continue
+  if (!/class="post-content[ "]/.test(html)) continue
   const bare = [...html.matchAll(/<h[2-6]\b[^>]*>/g)].map((m) => m[0]).filter((tag) => !/\bid="[^"]+"/.test(tag))
   check('090-R', bare.length === 0, `${page} post headings all have ids${bare.length ? `: ${bare.join(' ')}` : ''}`)
 }
