@@ -1,5 +1,5 @@
 {
-  "version": "2.3.0",
+  "version": "2.4.0",
   "config_keys": [
     "archive.command",
     "archive.target",
@@ -18,6 +18,7 @@
     "commands.land_deploy_handover",
     "commands.land_remote",
     "commands.land_rest",
+    "commands.pr_rest",
     "commands.round_check",
     "commands.round_remote",
     "commands.scan",
@@ -36,8 +37,10 @@
     "docs.reviewed",
     "git.attribution",
     "git.base",
+    "git.direct",
     "git.land",
     "git.nudge_after_changes",
+    "git.pr_checks",
     "git.push",
     "metrics.idle_minutes",
     "metrics.stop_allowance",
@@ -86,7 +89,7 @@
     "issue.md": "sha256:8244f74828b145b1",
     "notes.md": "sha256:b7a4be5bca95078c",
     "plan.md": "sha256:c8f2e95ebf1071df",
-    "retro.md": "sha256:8e93d7de4549d43a",
+    "retro.md": "sha256:684151bcd3cbe08d",
     "spec.md": "sha256:1b16139c0ef46b77"
   },
   "created": [
