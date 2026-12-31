@@ -23,8 +23,9 @@ target = "github"
 base = "master"
 # Commits and pull requests don't name the agent; .claude/settings.json blanks its attribution.
 attribution = false
-# Asked at setup (2.3.0): changes land here, by close's fast-forward and push, not through PRs.
-land = "local"
+# Changes land through pull requests on GitHub, merged there with "Rebase and merge", so CI runs
+# before master deploys.
+land = "pr"
 
 [review]
 # The paths behind AGENTS.md's invariants: slug derivation, the Netlify form, the service-worker
