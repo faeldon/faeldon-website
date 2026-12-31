@@ -20,12 +20,31 @@ link and search result for that post.
 
 ## Tiers: the overhead control
 
+### Always Tier 0: content, documentation and small configuration
+
+The workflow is for big changes to the website or its framework. These skip it, whatever the size
+of the diff and although the site is live, unless they touch something listed as Tier 2 below:
+
+- **Posts.** Writing, editing, renaming or taking down a post, with its images. A new post's path
+  goes into `scripts/expected-urls.txt`. A renamed or removed one needs a redirect in
+  `netlify.toml` in the same change; `npm run check:urls` fails without it.
+- **Small website changes.** The site's name and description, the list of projects, a link, a
+  redirect, wording, or a small fix to how a page looks.
+- **Documentation.** `README.md`, `AGENTS.md`, `.sdlc/` and code comments, as long as they still
+  match the code and the site. A change that makes them describe something the code doesn't do yet
+  belongs with the change that builds it.
+- **GitHub configuration.** Repository settings, labels, templates, Dependabot and small workflow
+  edits. Where a doc describes the setting, update it in the same change. Removing or loosening the
+  required `build` check, or what merges by itself, is not small: it decides what reaches the live
+  site unchecked.
+
+They still have to pass `npm run lint`, `npm run build`, `npm run check:urls` and
+`npm run check:dist` before they land.
+
 ### Always Tier 2, whatever the size of the diff
 
-- **Slug derivation.** Anything touching `postPath`/`postSlug` in `src/lib/posts.ts`, the
-  `[slug].astro` route, or a published post's `title`/`slug` frontmatter can move URLs that are
-  already linked from elsewhere. `npm run check:urls` catches a moved one; a deliberate move
-  needs a redirect in `netlify.toml`.
+- **Slug derivation.** Anything touching `postPath`/`postSlug` in `src/lib/posts.ts`, or the
+  addresses the `[slug].astro` route builds, can move every post's URL at once.
 - **The service worker.** `public/sw.js` unregisters the worker the Gatsby site installed.
   Deleting it, caching it, or registering anything at `/sw.js` can leave returning visitors on
   the old cached site.
@@ -50,8 +69,8 @@ Without that line, Vite finds the main checkout's config too, and the build fail
 
 #### Push-backs at Stage 1
 
-A new blog post is content, not a change to the site: it is Tier 0, committed directly, unless it
-needs a new component or integration. Its path goes into `scripts/expected-urls.txt` with it.
+A change that *Always Tier 0* above covers needs no intent: say so and stop. A post that needs a
+new component or integration is a change to the site, and gets one.
 
 ### Stage 4 — Test
 
