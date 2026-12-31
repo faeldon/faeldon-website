@@ -33,3 +33,6 @@ sensitive = ["src/lib/posts.ts", "src/pages/contact.astro", "public/sw.js", "net
 # A service worker that reaches visitors stays installed after a revert; recovery is a new
 # kill-switch deploy, not git.
 irreversible = ["public/sw.js"]
+
+[register]
+backend = "issues"
