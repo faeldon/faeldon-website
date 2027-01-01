@@ -19,12 +19,12 @@ policy = "AGENTS.md"
 target = "github"
 
 [git]
-# The repo's branch is master, not main; pinned so a change to origin/HEAD never moves it.
-base = "master"
+# Pinned so a change to origin/HEAD never moves it.
+base = "main"
 # Commits and pull requests don't name the agent; .claude/settings.json blanks its attribution.
 attribution = false
 # Changes land through pull requests on GitHub. One that /sdlc:close opens merges itself by rebase
-# once the required build check passes, so CI runs before master deploys.
+# once the required build check passes, so CI runs before main deploys.
 land = "pr"
 # An admin may also land a change directly: close offers it beside the pull request each time. It
 # deploys without waiting for CI.
