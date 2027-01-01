@@ -11,9 +11,9 @@
 
 ### The failure it stops
 
-A push to `master` that breaks the live site at james.faeldon.com, or moves a published post's URL.
+A push to `main` that breaks the live site at james.faeldon.com, or moves a published post's URL.
 
-Netlify builds and deploys every push to `master`, so a change CI didn't see go green is tested
+Netlify builds and deploys every push to `main`, so a change CI didn't see go green is tested
 first in production. A post's URL comes from its frontmatter `slug` or, failing that, its
 `title`. Editing a title looks like a typo fix and silently breaks every inbound
 link and search result for that post.
@@ -88,9 +88,9 @@ new component or integration is a change to the site, and gets one.
 
 #### The path to users
 
-Every push to `master` deploys: Netlify builds and publishes it to james.faeldon.com within
+Every push to `main` deploys: Netlify builds and publishes it to james.faeldon.com within
 minutes, with no release step in between. A pull request that `/sdlc:close` opens merges
-itself by rebase once the required `build` check passes. An admin's direct push to `master`
+itself by rebase once the required `build` check passes. An admin's direct push to `main`
 deploys without waiting for it. CI's `automerge` job also merges Dependabot's patch and minor npm
 PRs (Monday mornings, and security fixes as they come) once `build` passes, and those deploy the
 same way without passing through this process.

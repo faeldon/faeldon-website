@@ -1,6 +1,6 @@
 # James Faeldon Blog
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://raw.githubusercontent.com/faeldon/faeldon-website/master/LICENSE)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://raw.githubusercontent.com/faeldon/faeldon-website/main/LICENSE)
 [![CI](https://github.com/faeldon/faeldon-website/actions/workflows/ci.yml/badge.svg)](https://github.com/faeldon/faeldon-website/actions/workflows/ci.yml)
 [![Netlify Status](https://api.netlify.com/api/v1/badges/9289d080-75b7-43d4-bf90-16af8b0467da/deploy-status)](https://app.netlify.com/sites/faeldon/deploys)
 [![Chat with me at https://gitter.im/faeldon/faeldon-website](https://badges.gitter.im/faeldon/faeldon-website.svg)](https://gitter.im/faeldon/faeldon-website?utm_source=badge&utm_medium=badge&utm_campaign=pr-badge&utm_content=badge)

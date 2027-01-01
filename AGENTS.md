@@ -2,7 +2,7 @@
 
 altcoder (always lowercase), James Faeldon's blog at james.faeldon.com, for project notes and
 opinions on AI, software and technology: Astro + MDX, static output, plain scoped CSS. Netlify
-builds and deploys every push to `master`.
+builds and deploys every push to `main`.
 
 ## Commands
 
@@ -21,7 +21,7 @@ builds and deploys every push to `master`.
   `npm run build` first.
 
 There are no unit tests. CI (`.github/workflows/ci.yml`) runs lint, build and both checks, as its
-`build` job, on every pull request and every push to `master`.
+`build` job, on every pull request and every push to `main`.
 
 ## How changes are made
 
@@ -68,7 +68,7 @@ There are no unit tests. CI (`.github/workflows/ci.yml`) runs lint, build and bo
 - **Dependabot** (`.github/dependabot.yml`) opens dependency PRs on Monday mornings, Manila
   time, for releases at least five days old (its cooldown), and security fixes as alerts come in.
   CI's `automerge` job merges the patch and minor npm ones by rebase once `build` passes; when
-  one conflicts with `master`, Dependabot rebases it without being asked. Majors and GitHub Actions
+  one conflicts with `main`, Dependabot rebases it without being asked. Majors and GitHub Actions
   updates wait for a person.
 
 ## Invariants
@@ -76,7 +76,7 @@ There are no unit tests. CI (`.github/workflows/ci.yml`) runs lint, build and bo
 - **Published URLs don't move.** Never change how slugs are derived (`src/lib/posts.ts`), or a
   published post's `title`/`slug`, without a redirect in `netlify.toml`. Every new post's path
   goes into `scripts/expected-urls.txt`.
-- **`master` is production.** Anything merged there deploys immediately; it must lint, build and
+- **`main` is production.** Anything merged there deploys immediately; it must lint, build and
   pass both checks. A ruleset on GitHub requires the `build` check before a pull request merges;
   admins may bypass it, and a direct push deploys without waiting for it.
 - **`public/sw.js` is a kill switch** for the service worker the Gatsby site installed. Keep it,

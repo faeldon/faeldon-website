@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [master]
+    branches: [main]
   pull_request:
 
 permissions:
@@ -26,7 +26,7 @@ jobs:
 
   # Merges Dependabot's patch and minor npm PRs by rebase, only after build passed on this same run
   # and only at the head commit this run judged. It merges rather than turning on auto-merge, which
-  # GitHub refuses once nothing blocks the PR. master deploys on every push.
+  # GitHub refuses once nothing blocks the PR. main deploys on every push.
   # It never checks out or runs the PR's code. Actions updates edit workflow files, which
   # GITHUB_TOKEN can't push, so they wait for a person, as majors do.
   automerge:
