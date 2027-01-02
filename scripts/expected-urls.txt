@@ -8,6 +8,7 @@
 /json-maps-of-philippine-administrative-boundaries
 /an-ai-native-sdlc-for-claude-code
 /this-blog-site-is-alive
+/rebuilding-the-sims-4-random-legacy-roller
 /categories/data-science
 /categories/data-engineering
 /categories/coding
