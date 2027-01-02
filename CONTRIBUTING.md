@@ -22,7 +22,7 @@ Guidelines for bug reports:
 
 1. **Use the GitHub issue search** &mdash; check if the issue has already been reported.
 
-2. **Check if the issue has been fixed** &mdash; try to reproduce it using the latest `main` or development branch in the repository.
+2. **Check if the issue has been fixed** &mdash; try to reproduce it using the latest `main` branch.
 
 3. **Isolate the problem** &mdash; ideally create a [reduced test case](https://css-tricks.com/reduced-test-cases/) and a live example.
 
@@ -67,12 +67,11 @@ otherwise you risk spending a lot of time working on something that the
 project's developers might not want to merge into the project.
 
 Please adhere to the coding conventions used throughout a project (indentation,
-accurate comments, etc.) and any other requirements (such as test coverage).
+accurate comments, etc.).
 
-Since the `main` branch is what people actually use in production, we have a
-`dev` branch that unstable changes get merged into first. Only when we
-consider that stable we merge it into the `main` branch and release the
-changes for real.
+Pull requests go to `main`, which is the live site: anything merged there is
+deployed straight away. Each one has to pass the `build` check first, which runs
+the same commands as step 5 below.
 
 Adhering to the following process is the best way to get your work
 included in the project:
@@ -91,11 +90,11 @@ included in the project:
 2. If you cloned a while ago, get the latest changes from upstream:
 
    ```bash
-   git checkout dev
-   git pull upstream dev
+   git checkout main
+   git pull upstream main
    ```
 
-3. Create a new topic branch (off the `dev` branch) to contain your feature, change, or fix:
+3. Create a new topic branch (off the `main` branch) to contain your feature, change, or fix:
 
    ```bash
    git checkout -b <topic-branch-name>
@@ -103,20 +102,30 @@ included in the project:
 
 4. Commit your changes in logical chunks. Please adhere to these [git commit message guidelines](http://tbaggery.com/2008/04/19/a-note-about-git-commit-messages.html) or your code is unlikely be merged into the main project. Use Git's [interactive rebase](https://help.github.com/articles/about-git-rebase/) feature to tidy up your commits before making them public.
 
-5. Locally merge (or rebase) the upstream dev branch into your topic branch:
+5. Run what the `build` check runs. You need Node 24 (`.nvmrc`):
 
    ```bash
-   git pull [--rebase] upstream dev
+   npm ci
+   npm run lint
+   npm run build
+   npm run check:urls
+   npm run check:dist
    ```
 
-6. Push your topic branch up to your fork:
+6. Rebase your topic branch onto the latest upstream `main`:
+
+   ```bash
+   git pull --rebase upstream main
+   ```
+
+7. Push your topic branch up to your fork:
 
    ```bash
    git push origin <topic-branch-name>
    ```
 
-7. [Open a Pull Request](https://help.github.com/articles/using-pull-requests/)
+8. [Open a Pull Request](https://help.github.com/articles/using-pull-requests/)
     with a clear title and description.
 
 **IMPORTANT**: By submitting a patch, you agree to allow the project
-owners to license your work under the terms of the [MIT License](https://github.com/faeldon/faeldon-website/blob/main/LICENSE.md).
+owners to license your work under the terms of the [MIT License](https://github.com/faeldon/faeldon-website/blob/main/LICENSE).
