@@ -6,3 +6,5 @@ dist/
 .claude/
 *.md
 package-lock.json
+# GoatCounter's script, kept as upstream wrote it.
+public/count.js

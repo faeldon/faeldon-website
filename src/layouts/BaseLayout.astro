@@ -16,6 +16,10 @@ interface Props {
 }
 const { title, post } = Astro.props
 const year = new Date().getFullYear()
+const counter = {
+  host: new URL(config.siteUrl).hostname,
+  endpoint: `https://${config.goatcounter}.goatcounter.com/count`,
+}
 ---
 
 <!doctype html>
@@ -34,6 +38,7 @@ const year = new Date().getFullYear()
       <span>
         &copy; 2020&ndash;{year} {config.author}
       </span>
+      <span>Visits are counted without cookies, using GoatCounter.</span>
       <span class="links">
         <a class="tap" href="https://github.com/altcoder">
           GitHub
@@ -43,6 +48,19 @@ const year = new Date().getFullYear()
         </a>
       </span>
     </footer>
+    <script is:inline data-host={counter.host} data-endpoint={counter.endpoint}>
+      // Only the live site counts visits: not a local build, a deploy preview or the netlify.app address.
+      {
+        const { host, endpoint } = document.currentScript.dataset
+        if (location.hostname === host) {
+          const script = document.createElement('script')
+          script.async = true
+          script.src = '/count.js'
+          script.dataset.goatcounter = endpoint
+          document.head.append(script)
+        }
+      }
+    </script>
   </body>
 </html>
 

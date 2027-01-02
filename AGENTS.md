@@ -17,8 +17,8 @@ builds and deploys every push to `main`.
 - `npm run check:urls`: fails if any URL in `scripts/expected-urls.txt`, the live sitemap as of the
   move off Gatsby, has neither a page in `dist/` nor a 301 in `netlify.toml`.
 - `npm run check:dist`: assertions on the built HTML (the home page's list of posts, the
-  service-worker kill switch, head tags and JSON-LD, no analytics). Both checks need a fresh
-  `npm run build` first.
+  service-worker kill switch, head tags and JSON-LD, the visit counter, no Google Analytics or
+  Metomic). Both checks need a fresh `npm run build` first.
 
 There are no unit tests. CI (`.github/workflows/ci.yml`) runs lint, build and both checks, as its
 `build` job, on every pull request and every push to `main`.
@@ -51,9 +51,16 @@ There are no unit tests. CI (`.github/workflows/ci.yml`) runs lint, build and bo
 - **Pages:** `src/pages/[slug].astro` (one per post, prev/next by date), `index.astro`,
   `categories/index.astro`, `categories/[category].astro`, and
   `manifest.webmanifest.ts` (icons resized from `src/favicon.png`).
-- **Client-side JavaScript** is one small script in `src/components/Outline.astro`, which marks the
-  section being read in a post's *On this page* list. The list works without it, and `check:dist`
-  fails a page with no outline that ships a script.
+- **Client-side JavaScript** is two small scripts, and the site works without either. The one in
+  `src/components/Outline.astro` marks the section being read in a post's *On this page* list. The
+  visit counter, inline at the end of `src/layouts/BaseLayout.astro`, is on every page: on
+  james.faeldon.com, and no other host, it loads `/count.js`, which reports the visit to GoatCounter
+  (`goatcounter` in `src/config.ts` is the site code). `check:dist` fails a page without exactly one
+  counter, and a page with no outline that ships any script besides it.
+- **`public/count.js`** is an unedited copy of GoatCounter's `public/count.js` at commit
+  [`c031008`](https://github.com/arp242/goatcounter/blob/c031008/public/count.js), which ESLint and
+  Prettier skip. Dependabot doesn't update it. To update it, download the file from a newer commit,
+  read what changed, replace the copy whole and change the commit named here.
 - **Layout:** `src/layouts/BaseLayout.astro` holds the `<head>` (fonts from `@fontsource`,
   `src/styles/global.css`, and `src/components/SEO.astro` for meta, OG and Twitter tags, the
   canonical link and JSON-LD), the header and the footer. Site metadata is in `src/config.ts`. The
