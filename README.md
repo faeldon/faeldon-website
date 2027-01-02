@@ -11,8 +11,9 @@ the open source projects I build, and opinions on AI, software and technology.
 
 ## What's inside
 
-- **[Astro](https://astro.build/) and MDX**, built to static HTML. The only script of
-  its own marks your place in a post's outline.
+- **[Astro](https://astro.build/) and MDX**, built to static HTML. Two small scripts run in the
+  browser: one marks your place in a post's outline, and the other counts visits with
+  [GoatCounter](https://www.goatcounter.com), without cookies.
 - **Plain scoped CSS**, with [Bitter](https://fonts.google.com/specimen/Bitter) for headings and
   [Open Sans](https://fonts.google.com/specimen/Open+Sans) for text, both served from the site.
 - **Posts listed by year, project and category**, with an *On this page* outline for the longer ones
@@ -74,7 +75,7 @@ first.
 | Path                     | What's there                                                         |
 | ------------------------ | -------------------------------------------------------------------- |
 | `blog/`                  | The posts, one folder per date                                       |
-| `src/config.ts`          | The site's name, description and social details                      |
+| `src/config.ts`          | The site's name, description, social details and GoatCounter code    |
 | `src/projects.ts`        | The projects on the home page                                        |
 | `src/pages/`             | The home, post and category pages                                    |
 | `src/styles/`            | The theme's colors and fonts                                         |
@@ -90,9 +91,10 @@ or send a pull request. Please read the [contributing guide](CONTRIBUTING.md) an
 
 You're welcome to build your own blog from this code. Swap in your own posts, `src/config.ts`,
 `src/projects.ts`, images and redirects, and adjust the scripts in `scripts/`, which check for this
-blog's posts.
+blog's posts and its GoatCounter code.
 
 ## Credits
 
 The design started from [LekoArts' Minimal Blog](https://github.com/LekoArts/gatsby-starter-minimal-blog).
-The code is under the [MIT License](LICENSE).
+The code is under the [MIT License](LICENSE), except `public/count.js`, which is GoatCounter's, under
+the ISC license.

@@ -14,6 +14,8 @@ export default {
   ogSiteName: 'James Faeldon', // Facebook Site Name - Optional
   ogLanguage: 'en_US', // Facebook Language
 
+  goatcounter: 'altcoder', // GoatCounter site code: visits are counted at <code>.goatcounter.com
+
   // Manifest and Progress color
   // See: https://developers.google.com/web/fundamentals/web-app-manifest/
   themeColor: '#ffffff',
