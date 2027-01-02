@@ -1,0 +1,96 @@
+---
+date: "2027-01-02"
+title: "Rebuilding the Sims 4 Random Legacy Roller"
+categories:
+  - Gaming
+  - Coding
+subtitle: "Randomysim rolls a Random Legacy Challenge again, as a static site with no backend."
+summary: "I turned off the backend of Randomysim, my Sims 4 Random Legacy Challenge roller, because it cost a lot to maintain. I have now rebuilt it as a static site. The rules are in the code and the rolling happens in your browser, so there is no server or database to pay for. This post covers what changed and a problem with the old site that showed up after launch."
+---
+
+I rebuilt [Randomysim](https://randomysim.com/), my roller for the Sims 4 Random Legacy Challenge,
+and the new version went live on January 2, 2027. It can roll a challenge again. It is now a static
+site with no backend, so the rolling happens in your browser.
+
+[Link to the Website](https://randomysim.com/)
+
+## Background
+
+I built the first version in 2019 because my wife asked me to, and I wrote about it in
+[Sims 4 Random Legacy Roller](/sims-4-random-legacy-roller/). It had a React front end, a Scala API
+and a PostgreSQL database. I said in that post that the tech stack was a bit overkill for a dice
+roller. It also cost a lot to maintain, so I later turned the backend off. The site still opened
+after that, but it couldn't roll a challenge.
+
+I wanted the site back without that cost. A roller doesn't really need a server. The rules can be
+written as tables in the code, and a roll is a set of random picks from them that leaves out what
+your packs don't allow. So the new version has no backend and no database.
+
+## What Changed
+
+As in 2019, you pick the packs you own and roll one generation at a time. There are now 44 packs in
+the list, and only the results that your packs allow come up. A roll gives you the marital status,
+the children, the careers, a generation goal and a miscellaneous fun rule. Succession laws are not
+included.
+
+You can still re-roll a result you don't like. You can also lock a result and roll the rest again,
+copy the roll as text, or copy a link that opens the same roll. There is no sign-in.
+
+The 2019 site already revealed the results one at a time. The new version has a full-screen mode
+for that, called Randorama, which shows each result on a spinning reel. I made it for streams and
+recordings, so it has dark, green-screen and transparent backgrounds, and the motion can be reduced
+or turned off. I had assumed that most people who use a roller are streamers. The research I did
+before building found no evidence of that, and I kept the mode anyway.
+
+The look is new too. It has a day sky with clouds and a green die, with a night theme as an option.
+I dropped the 2019 look because it used a commercial typeface and EA's plumbob and logo, and I
+don't have the rights to them.
+
+## How It Works Now
+
+In the 2019 version, each rule and each value was a row in the database, and the API did the roll.
+Now the rules are tables written in TypeScript, and they are part of the site's code. Tests check
+the tables. The roll is done by a function that runs in your browser.
+
+The rules existed only in the old database, and that database is gone. My old repos had no copy of
+the data, so I encoded the rules again from the public rule set.
+
+The link you copy holds the whole result in its address. So the site doesn't have to store a roll
+anywhere to open it again.
+
+## The Tech Stack
+
+The site is built with [Vite](https://vite.dev), [React](https://react.dev) and TypeScript, with
+[Vitest](https://vitest.dev) for the tests. It has no router, no state library and no UI kit. The
+styling is plain CSS, and the animation uses CSS transforms and the browser's Web Animations API.
+
+The files are in an S3 bucket behind CloudFront, and I deploy them by hand with a script. My
+estimate is about $0.50 a month, if the site gets 5,000 visits a month. I haven't measured the
+traffic. I have only checked the site in Chrome and Brave on a Mac so far.
+
+I built it with [Claude Code](https://claude.com/claude-code). The research, the build and the
+launch all happened on the same day.
+
+## Clearing the Old Site
+
+After the launch, browsers that had opened the 2019 site kept showing the old one. On the www
+address, the 2019 site had installed a service worker so it could work offline. That address now
+redirects to the main one, and a browser won't replace a worker through a redirect, so the old
+worker kept serving the old pages. On the main address, browsers had stored a copy of a 2019 page
+that was sent without a `Cache-Control` header, and a browser can treat a page like that as fresh
+for months.
+
+The fix is a small cleanup worker at `/sw.js`. It takes over from the old worker, reloads the page
+from the network, and removes itself after January 1, 2028. This blog has a similar worker. I added
+it when I moved the blog off Gatsby, to remove the service worker the Gatsby site had installed.
+
+The first version of that fix had a bug. It waited for the page to reload while it was still
+activating, and the reload was waiting for the activation to finish, so it hung. That version was
+live for about three minutes before the corrected one went up.
+
+## Rules and Credits
+
+The site follows the current rules of the challenge, which
+[PieceOfPrincess](https://ts4randomlegacychallenge.wordpress.com) maintains. The descriptions on the
+site are my own short wording, and the footer credits tigger89 and PieceOfPrincess and links to the
+rules. Randomysim is an unofficial fan tool, and it is not endorsed by or affiliated with EA.
